@@ -2,8 +2,8 @@
 // Service worker de Collage: permite usarla sin conexión.
 // CACHE y PRECACHE los escribe «node herramientas/sellar.js» a partir del contenido de los archivos:
 // al cambiar algo cambia el nombre de la caché y se borra la anterior.
-const CACHE = "collage-1.4-69099960";
-const PRECACHE = ["./","index.html","app.css?r=23948b91","motor.js?r=23948b91","app.js?r=23948b91","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2"];
+const CACHE = "collage-1.5-84bc408c";
+const PRECACHE = ["./","index.html","app.css?r=7afbae73","motor.js?r=7afbae73","app.js?r=7afbae73","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2","fuentes/montserrat-300.woff2","fuentes/montserrat-500.woff2","fuentes/montserrat-800.woff2"];
 const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|motor\.js|app\.js)\?r=/.test(n);
 
 self.addEventListener("install", e => {

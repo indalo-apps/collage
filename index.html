@@ -8,10 +8,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-QOlvwvTAmvEYBPRdUpL+UyWvow2UDt9S6I17QCQ5CX4='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-QOlvwvTAmvEYBPRdUpL+UyWvow2UDt9S6I17QCQ5CX4='; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.4">
+<meta name="app-version" content="1.5">
 <meta name="theme-color" content="#efefed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1a1b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,7 +41,7 @@
 <meta property="og:image:alt" content="Collage: un cuadro partido en cuatro huecos de distinto tamaño">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{var p=JSON.parse(localStorage.getItem("collage.v1.pref"))||{};if(p.theme=="dark"||p.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
-<link rel="stylesheet" href="app.css?r=23948b91">
+<link rel="stylesheet" href="app.css?r=7afbae73">
 </head>
 <body>
 <div id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
@@ -49,12 +49,13 @@
 <main id="app"></main>
 <input type="file" id="arch" accept="image/*" hidden>
 <input type="file" id="arch-copia" accept=".json,application/json" hidden>
+<input type="file" id="arch-letras" accept=".otf,.ttf,.woff,.woff2,.zip,font/otf,font/ttf,font/woff,font/woff2,application/zip" multiple hidden>
 <div id="sheet" hidden></div>
 <div id="espera" role="status" hidden><p></p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="voz" aria-live="assertive"></div>
 
-<script src="motor.js?r=23948b91"></script>
-<script src="app.js?r=23948b91"></script>
+<script src="motor.js?r=7afbae73"></script>
+<script src="app.js?r=7afbae73"></script>
 </body>
 </html>
