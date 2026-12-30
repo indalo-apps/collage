@@ -40,6 +40,16 @@ function medidas(K,W,H){const g=K.int*Math.min(W,H),hs=[],ds=[];
 function mueveDiv(dv,p0,dt,min,imanes,tol){const n=dv.n,i=dv.i,k=dv.S/dv.util,a=p0[i],b=p0[i+1],m=Math.min(min*k,a/2+b/2);let q=dt;
  if(imanes)for(const t of imanes)if(Math.abs(dv.pos0+dt-t)<tol){q=t-dv.pos0;break}
  const na=lim(a+q*k,m,a+b-m);n.p[i]=na;n.p[i+1]=a+b-na;return Math.abs(q-dt)>1e-9||q!==dt}
+// Proporción de la imagen: la del formato o, en «Sin recortar» («libre»), la que piden las fotos
+const propK=K=>K.fmt==="libre"?K.prop:FORMATOS[K.fmt];
+// «Sin recortar»: reparte el árbol y da la proporción de la imagen para que cada foto quepa entera, a la misma altura (columnas) o al mismo ancho (filas).
+// En cada rama, ancho = A·alto + B. El borde y la separación dependen del lado menor, así que se afina en varias vueltas
+function sinRecorte(K,arbol,prop){const l=hojas(arbol).map(prop),hay=l.filter(Boolean),media=hay.length?Math.exp(hay.reduce((a,b)=>a+Math.log(b),0)/hay.length):1;let W=1000,H=1000;
+ const ley=(n,g)=>{if(!n.h)return n.q=[prop(n)||media,0];const q=n.h.map(k=>ley(k,g)),G=g*(n.h.length-1);
+  if(n.d==="c")return n.q=[q.reduce((a,b)=>a+b[0],0),q.reduce((a,b)=>a+b[1],G)];const S=q.reduce((a,b)=>a+1/b[0],0);return n.q=[1/S,(q.reduce((a,b)=>a+b[1]/b[0],0)-G)/S]};
+ const pon=(n,w,h)=>{if(!n.h)return;n.p=n.h.map(k=>Math.max(1,n.d==="c"?k.q[0]*h+k.q[1]:(w-k.q[1])/k.q[0]));n.h.forEach((k,i)=>n.d==="c"?pon(k,n.p[i],h):pon(k,w,n.p[i]))};
+ for(let i=0;i<60;i++){const b=Math.min(W,H),o=2*K.ext*b,v=K.banda?.16*b:0,[A,B]=ley(arbol,K.int*b),h=H-o-v;W=lim(A*h+B+o,H/3,H*3)}
+ const z=zona(K,W,H);pon(arbol,z.w,z.h);const limpia=n=>{delete n.q;if(n.h)n.h.forEach(limpia)};limpia(arbol);return W/H}
 // Lado de la foto ya girada
 const lados=(n,F)=>n.r%2?[F.h,F.w]:[F.w,F.h];
 function encuadre(n,F,w,h){const [pw,ph]=lados(n,F),llena=Math.max(w/pw,h/ph),s=n.e?Math.min(w/pw,h/ph):llena*n.z,a=pw*s,b=ph*s;
@@ -81,7 +91,7 @@ function normal(o){try{let n=0;const N=(v,a,b,d)=>{v=Number(v);return Number.isF
  const H=a=>({f:typeof a.f==="string"?a.f:null,x:N(a.x,0,1,.5),y:N(a.y,0,1,.5),z:N(a.z,1,6,1),r:Math.round(N(a.r,0,3,0)),m:a.m===true,e:a.e===true});
  const A=(a,k)=>{if(k>20||!a||typeof a!=="object")throw 0;if(!Array.isArray(a.h)){if(++n>MAXH)throw 0;return H(a)}
   if(a.h.length<2||!Array.isArray(a.p)||a.p.length!==a.h.length||!["c","f"].includes(a.d)||a.p.some(p=>!(p>0&&p<1e6)))throw 0;return {d:a.d,p:a.p.slice(),h:a.h.map(x=>A(x,k+1))}};
- return {id:String(o.id),t:N(o.t,0,9e15,0),nombre:String(o.nombre||"").slice(0,60),fmt:FORMATOS[o.fmt]?o.fmt:"1:1",arbol:A(o.arbol,0),pl:typeof o.pl==="string"?o.pl:null,
+ return {id:String(o.id),t:N(o.t,0,9e15,0),nombre:String(o.nombre||"").slice(0,60),fmt:FORMATOS[o.fmt]||o.fmt==="libre"?o.fmt:"1:1",prop:N(o.prop,1/3,3,1),aj:o.aj===true,arbol:A(o.arbol,0),pl:typeof o.pl==="string"?o.pl:null,
   resto:(Array.isArray(o.resto)?o.resto:[]).filter(a=>a&&typeof a.f==="string").slice(0,40).map(H),ext:N(o.ext,0,.15,.03),int:N(o.int,0,.1,.02),radio:N(o.radio,0,1,0),color:col(o.color,"#ffffff"),banda:["arriba","abajo"].includes(o.banda)?o.banda:"",
   textos:(Array.isArray(o.textos)?o.textos:[]).slice(0,20).map(t=>({id:String(t.id),txt:String(t.txt||"").slice(0,300),x:N(t.x,0,1,.5),y:N(t.y,0,1,.5),tam:N(t.tam,.02,.4,.08),fuente:String(t.fuente||"titulo"),color:col(t.color,"#ffffff"),fondo:col(t.fondo,""),al:["left","center","right"].includes(t.al)?t.al:"center"}))}}catch(e){return null}}
-return {hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});
+return {propK,sinRecorte,hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});
