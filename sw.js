@@ -2,8 +2,8 @@
 // Service worker de Collage: permite usarla sin conexión.
 // CACHE y PRECACHE los escribe «node herramientas/sellar.js» a partir del contenido de los archivos:
 // al cambiar algo cambia el nombre de la caché y se borra la anterior.
-const CACHE = "collage-1.0-787d0c99";
-const PRECACHE = ["./","index.html","app.css?r=0c76197c","motor.js?r=0c76197c","app.js?r=0c76197c","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2"];
+const CACHE = "collage-1.1-dd08b8f2";
+const PRECACHE = ["./","index.html","app.css?r=6cb8fe7c","motor.js?r=6cb8fe7c","app.js?r=6cb8fe7c","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2"];
 const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|motor\.js|app\.js)\?r=/.test(n);
 
 self.addEventListener("install", e => {
