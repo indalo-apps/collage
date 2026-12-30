@@ -42,6 +42,9 @@ function mueveDiv(dv,p0,dt,min,imanes,tol){const n=dv.n,i=dv.i,k=dv.S/dv.util,a=
  const na=lim(a+q*k,m,a+b-m);n.p[i]=na;n.p[i+1]=a+b-na;return Math.abs(q-dt)>1e-9||q!==dt}
 // Proporción de la imagen: la del formato o, en «Sin recortar» («libre»), la que piden las fotos
 const propK=K=>K.fmt==="libre"?K.prop:FORMATOS[K.fmt];
+// Dónde cae un texto de w × h: si está alineado (ah, av), se calcula con las fotos o la banda, y así sigue en su sitio aunque cambien el texto, el borde o el formato
+function sitioTexto(K,t,W,H,w,h){const B=Math.min(W,H),z=zona(K,W,H),b=bandaRect(K,W,H),av=t.av==="banda"&&!b?"abajo":t.av,mg=.03*B,l=Math.max(z.x+(av==="banda"?0:mg),mg),r=W-l;
+ const x=t.ah==="left"?l:t.ah==="right"?r-w:t.ah?W/2-w/2:t.x*W-w/2,y=av==="arriba"?z.y+mg:av==="abajo"?z.y+z.h-mg-h:av==="medio"?z.y+z.h/2-h/2:av?b.y+b.h/2-h/2:t.y*H-h/2;return {x,y,l,r}}
 // «Sin recortar»: reparte el árbol y da la proporción de la imagen para que cada foto quepa entera, a la misma altura (columnas) o al mismo ancho (filas).
 // En cada rama, ancho = A·alto + B. El borde y la separación dependen del lado menor, así que se afina en varias vueltas
 function sinRecorte(K,arbol,prop){const l=hojas(arbol).map(prop),hay=l.filter(Boolean),media=hay.length?Math.exp(hay.reduce((a,b)=>a+Math.log(b),0)/hay.length):1;let W=1000,H=1000;
@@ -93,5 +96,5 @@ function normal(o){try{let n=0;const N=(v,a,b,d)=>{v=Number(v);return Number.isF
   if(a.h.length<2||!Array.isArray(a.p)||a.p.length!==a.h.length||!["c","f"].includes(a.d)||a.p.some(p=>!(p>0&&p<1e6)))throw 0;return {d:a.d,p:a.p.slice(),h:a.h.map(x=>A(x,k+1))}};
  return {id:String(o.id),t:N(o.t,0,9e15,0),nombre:String(o.nombre||"").slice(0,60),fmt:FORMATOS[o.fmt]||o.fmt==="libre"?o.fmt:"1:1",prop:N(o.prop,1/3,3,1),aj:o.aj===true,arbol:A(o.arbol,0),pl:typeof o.pl==="string"?o.pl:null,
   resto:(Array.isArray(o.resto)?o.resto:[]).filter(a=>a&&typeof a.f==="string").slice(0,40).map(H),ext:N(o.ext,0,.15,.03),int:N(o.int,0,.1,.02),radio:N(o.radio,0,1,0),color:col(o.color,"#ffffff"),banda:["arriba","abajo"].includes(o.banda)?o.banda:"",
-  textos:(Array.isArray(o.textos)?o.textos:[]).slice(0,20).map(t=>({id:String(t.id),txt:String(t.txt||"").slice(0,300),x:N(t.x,0,1,.5),y:N(t.y,0,1,.5),tam:N(t.tam,.02,.4,.08),fuente:String(t.fuente||"titulo"),color:col(t.color,"#ffffff"),fondo:col(t.fondo,""),al:["left","center","right"].includes(t.al)?t.al:"center"}))}}catch(e){return null}}
-return {propK,sinRecorte,hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});
+  textos:(Array.isArray(o.textos)?o.textos:[]).slice(0,20).map(t=>({id:String(t.id),txt:String(t.txt||"").slice(0,300),x:N(t.x,0,1,.5),y:N(t.y,0,1,.5),tam:N(t.tam,.02,.4,.08),fuente:String(t.fuente||"titulo"),color:col(t.color,"#ffffff"),fondo:col(t.fondo,""),al:["left","center","right"].includes(t.al)?t.al:"center",ah:["left","center","right"].includes(t.ah)?t.ah:"",av:["arriba","medio","abajo","banda"].includes(t.av)?t.av:""}))}}catch(e){return null}}
+return {sitioTexto,propK,sinRecorte,hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});
