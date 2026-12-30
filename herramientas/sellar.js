@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const RAIZ = path.join(__dirname, "..");
 const ACTIVOS = ["app.css", "motor.js", "app.js"];
-const OTROS = ["manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png", "fuentes/bricolage-800.woff2", "fuentes/playfair-600.woff2", "fuentes/caveat-700.woff2", "fuentes/barlow-condensed-800.woff2", "fuentes/special-elite-400.woff2"];
+const OTROS = ["manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png", "fuentes/bricolage-800.woff2", "fuentes/playfair-600.woff2", "fuentes/caveat-700.woff2", "fuentes/barlow-condensed-800.woff2", "fuentes/special-elite-400.woff2", "fuentes/montserrat-300.woff2", "fuentes/montserrat-500.woff2", "fuentes/montserrat-800.woff2"];
 const leer = f => fs.readFileSync(path.join(RAIZ, f));
 const huella = bufs => { const h = crypto.createHash("sha1"); bufs.forEach(b => h.update(b)); return h.digest("hex").slice(0, 8); };
 
