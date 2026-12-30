@@ -72,6 +72,8 @@ body.editando{overflow:hidden}
 #capa .txt.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1b}
 #capa button:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #1a1a1b}
 #guia{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+#guia-h{position:absolute;top:calc(50% - 1px);left:0;right:0;height:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+#panel .seg{margin-bottom:0}#panel .seg button{padding:4px 2px}
 #panel{height:clamp(178px,31dvh,280px);overflow-y:auto;overflow-x:hidden;background:var(--card);padding:10px 14px;overscroll-behavior:contain}
 #panel>*+*{margin-top:8px}
 .fila-d{display:flex;gap:8px;overflow-x:auto;margin-left:-14px;margin-right:-14px;padding:3px 14px;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}
