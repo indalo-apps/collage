@@ -6,6 +6,8 @@ App para unir fotos en una sola imagen y compartirla: 76 plantillas de 1 a 12 fo
 
 Se publica con GitHub Pages: https://indalo-apps.github.io/collage/
 
+**Versión 1.4**: usabilidad (los 16 puntos de la auditoría de la 1.3).
+
 **Versión 1.3**: catorce estilos de texto y efectos.
 
 **Versión 1.2**: alinear los textos con el collage.

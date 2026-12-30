@@ -2,7 +2,7 @@
 "use strict";
 const VERSION=document.querySelector('meta[name="app-version"]').content;
 const REPO="https://github.com/indalo-apps/collage";
-const NOVEDADES=[["1.3",["✨ Catorce estilos de texto listos para usar: tócalos y se ven al momento en tu collage.","🅰️ Efectos nuevos para hacer el tuyo: mayúsculas, sombra, contorno, letra hueca, letras separadas y fondos redondeados, con marco o con filetes."]],["1.2",["✍️ Alinea los textos con el collage: a la izquierda, al centro o a la derecha, y arriba, en medio, abajo o en la banda. Siguen en su sitio aunque cambies el texto, el borde o el formato.","📏 Al arrastrar un texto salen guías para alinearlo con los bordes, el centro y los demás textos."]],["1.1",["🖼️ «Sin recortar»: la imagen toma la forma de tus fotos. Dos verticales salen una junto a otra, enteras. Está la primera en Plantilla y también en Formato."]],["1.0",["🖼️ Primera versión: elige tus fotos y la app propone la plantilla que menos las recorta.","↔️ Arrastra las separaciones, mueve y amplía cada foto, y divide o quita huecos para hacer tu propia plantilla.","✍️ Textos, bordes, esquinas redondeadas y una banda para el título.","💾 Los collages se guardan: ábrelos otro día y cambia solo una foto."]]];
+const NOVEDADES=[["1.4",["🧰 Las opciones de un texto van en cuatro apartados: Estilo, Letra, Color y Sitio. Tócalo otra vez para escribir y cambia su tamaño con dos dedos.","📤 Compartir, con el botón a la vista. Tamaño, archivo y nombre están en «Opciones».","🖼️ Todos los formatos se ven a la vez, y las fotos que no caben salen en Plantilla: ponlas o quítalas.","👆 Ayuda la primera vez, y siempre en Ajustes › Cómo se usa."]],["1.3",["✨ Catorce estilos de texto listos para usar: tócalos y se ven al momento en tu collage.","🅰️ Efectos nuevos para hacer el tuyo: mayúsculas, sombra, contorno, letra hueca, letras separadas y fondos redondeados, con marco o con filetes."]],["1.2",["✍️ Alinea los textos con el collage: a la izquierda, al centro o a la derecha, y arriba, en medio, abajo o en la banda. Siguen en su sitio aunque cambies el texto, el borde o el formato.","📏 Al arrastrar un texto salen guías para alinearlo con los bordes, el centro y los demás textos."]],["1.1",["🖼️ «Sin recortar»: la imagen toma la forma de tus fotos. Dos verticales salen una junto a otra, enteras. Está la primera en Plantilla y también en Formato."]],["1.0",["🖼️ Primera versión: elige tus fotos y la app propone la plantilla que menos las recorta.","↔️ Arrastra las separaciones, mueve y amplía cada foto, y divide o quita huecos para hacer tu propia plantilla.","✍️ Textos, bordes, esquinas redondeadas y una banda para el título.","💾 Los collages se guardan: ábrelos otro día y cambia solo una foto."]]];
 const AVISO="Esta app es una ayuda para componer fotos y puede contener errores. Las fotos originales no se tocan: el collage usa copias reducidas. Conserva siempre tus originales y usa solo fotos tuyas o con permiso de quien las hizo.";
 const M=MOTOR,KEY="collage.v1";
 const LETRAS={titulo:["Rotunda","Bricolage",800,1.02],elegante:["Elegante","Playfair",600,1.15],mano:["A mano","Caveat",700,1],cartel:["Cartel","BarlowC",800,1],maquina:["Máquina","Elite",400,1.15]};
@@ -21,9 +21,9 @@ const falla=()=>{guardaOk=false;const a=document.getElementById("aviso-guardado"
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const PREF0={fs:"m",theme:"auto",fmt:"4:5",calidad:"alta",tipo:"jpg",copiaT:0};
+const PREF0={fs:"m",theme:"auto",fmt:"4:5",calidad:"alta",tipo:"jpg",copiaT:0,ayuda:false};
 function limpiaPref(o){o=o&&typeof o==="object"?o:{};const p={...PREF0},de=(k,a)=>{if(a.includes(o[k]))p[k]=o[k]};
-  de("fs",["s","m","l","xl"]);de("theme",["auto","light","dark"]);de("fmt",["libre",...Object.keys(M.FORMATOS)]);de("calidad",["alta","normal"]);de("tipo",["jpg","png"]);p.copiaT=+o.copiaT||0;return p}
+  de("fs",["s","m","l","xl"]);de("theme",["auto","light","dark"]);de("fmt",["libre",...Object.keys(M.FORMATOS)]);de("calidad",["alta","normal"]);de("tipo",["jpg","png"]);p.copiaT=+o.copiaT||0;p.ayuda=o.ayuda===true;return p}
 let PREF=limpiaPref(store.get(KEY+".pref",null));
 const guardaPref=()=>store.set(KEY+".pref",PREF);
 // Fotos y collages, en IndexedDB. Si el navegador no la deja usar, en memoria y avisando
@@ -46,7 +46,8 @@ const ini=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d},haceDias=t=>Math
 const cuando=t=>{const d=haceDias(t);return d<=0?"hoy":d===1?"ayer":`hace ${d} días`};
 const dia=t=>new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:"numeric"});
 function verCmp(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
-let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),5000)}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(quitaToast,M.lim(m.length*70,3000,6000))}
+function quitaToast(){clearTimeout(toastT);$("#toast").classList.remove("on")}
 const di=t=>{const v=$("#voz");v.textContent="";setTimeout(()=>{v.textContent=t},60)};
 const vibra=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const mqD=matchMedia("(prefers-color-scheme: dark)");
@@ -114,8 +115,8 @@ const enBanda=t=>{const b=M.bandaRect(K,W,H),q=b&&textoCaja(t,W,H),y=b&&q.y+q.h/
 // Un estilo cambia la letra, los colores y los efectos; el texto, el tamaño y el sitio se quedan
 function estiloPara(e,t){const o={fondo:"",forma:"",may:false,som:false,cont:false,hue:false,esp:0,...e};if(o.color==="auto"){const b=enBanda(t);o.color=b?contra(K.color):"#ffffff";if(b)o.som=false}return o}
 const llevaEstilo=(e,t)=>Object.entries(estiloPara(e,t)).every(([k,v])=>t[k]===v);
-function muestras(){const t=textoSel();if(!t)return;const b=enBanda(t),w=112,h=60;$$("canvas[data-mu]").forEach(c=>{const [n,e]=ESTILOS[+c.dataset.mu],x=c.getContext("2d");c.width=w*3;c.height=h*3;x.scale(3,3);const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#75868f");g.addColorStop(1,"#4a5a55");x.fillStyle=b?K.color:g;x.fillRect(0,0,w,h);
-  const u={...estiloPara(e,t),txt:n,x:.5,y:.5,tam:.36,al:"center",ah:"center",av:"medio"},k={ext:0,int:0,banda:""},q=textoCaja(u,900,h,k);u.tam*=Math.min(1,(w-14)/q.w);pintaTexto(x,u,w,h,k)})}
+function muestras(){const t=textoSel();if(!t)return;const b=enBanda(t),w=82,h=40;$$("canvas[data-mu]").forEach(c=>{const [n,e]=ESTILOS[+c.dataset.mu],x=c.getContext("2d");c.width=w*3;c.height=h*3;x.scale(3,3);const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#75868f");g.addColorStop(1,"#4a5a55");x.fillStyle=b?K.color:g;x.fillRect(0,0,w,h);
+  const u={...estiloPara(e,t),txt:n,x:.5,y:.5,tam:.36,al:"center",ah:"center",av:"medio"},k={ext:0,int:0,banda:""},q=textoCaja(u,900,h,k);u.tam*=Math.min(1,(w-10)/q.w);pintaTexto(x,u,w,h,k)})}
 function fondoDe(x,K,W,H){x.fillStyle=K.color;x.fillRect(0,0,W,H)}
 function pinta(x,K,W,H,huecos){fondoDe(x,K,W,H);const r=radioDe(K,W,H);for(const q of M.medidas(K,W,H).hs){const F=FO.get(q.n.f);if(F)pintaFoto(x,q,F,F.img,r);else if(huecos){caja(x,q.x,q.y,q.w,q.h,r);x.fillStyle=contra(K.color)==="#000000"?"rgba(0,0,0,.1)":"rgba(255,255,255,.16)";x.fill()}}for(const t of K.textos)pintaTexto(x,t,W,H,K)}
 // La imagen final: abre las fotos grandes de una en una, para no llenar la memoria
@@ -126,26 +127,32 @@ async function miniatura(K){const p=M.propK(K),W=Math.round(p<1?420*p:420),H=Mat
 const letras=document.fonts?Promise.all(Object.values(LETRAS).map(l=>document.fonts.load(`${l[2]} 40px ${l[1]}`,"Aañ"))).catch(()=>{}):Promise.resolve();
 
 /* ===================== EL COLLAGE ABIERTO ===================== */
-let K=null,base="",atrasP=[],alanteP=[],sel=null,selT=null,modo="plantilla",cruce=null,cuantas=0;
+let K=null,base="",atrasP=[],alanteP=[],sel=null,selT=null,modo="plantilla",cruce=null,cuantas=0,virgen=false,apT="estilo";
 const foto0=()=>{const {t,nombre,...o}=K;return JSON.stringify(o)};
 const hj=()=>M.hojas(K.arbol),elegida=()=>sel==null?null:hj()[sel]||null,textoSel=()=>K.textos.find(t=>t.id===selT)||null;
 function collageNuevo(){return M.normal({id:nuevoId(),t:Date.now(),nombre:"",fmt:PREF.fmt,aj:PREF.fmt==="libre",arbol:M.hueco(),color:"#ffffff"})}
 // Al acabar cada cambio: si algo es distinto, se apunta para «Deshacer» y se guarda
 function confirma(){if(!K)return;const a=foto0();if(a===base)return;atrasP.push(base);if(atrasP.length>80)atrasP.shift();alanteP=[];base=a;guarda();botones()}
 let guardaTm=null,guardando=Promise.resolve();
-function guarda(){K.t=Date.now();store.set(KEY+".pend",K);clearTimeout(guardaTm);guardaTm=setTimeout(yaGuarda,600)}
+// Una plantilla vacía no se guarda hasta que tiene una foto o un texto
+function guarda(){if(virgen){if(!fotosDe(K).length&&!K.textos.length)return;virgen=false}K.t=Date.now();store.set(KEY+".pend",K);clearTimeout(guardaTm);guardaTm=setTimeout(yaGuarda,600)}
 function yaGuarda(){clearTimeout(guardaTm);if(!guardaTm||!K)return guardando;guardaTm=null;const d=JSON.parse(JSON.stringify(K)),mn=miniatura(K).catch(()=>null);
   return guardando=guardando.then(async()=>{try{await pon("collages",{id:d.id,t:d.t,d,mini:await mn});const p=store.get(KEY+".pend",null);if(p&&p.id===d.id&&p.t<=d.t)store.del(KEY+".pend");if(canal)canal.postMessage({id:d.id,t:d.t})}catch(e){falla()}})}
 function vuelveA(de,a){if(!de.length)return;a.push(base);base=de.pop();const n=K.nombre;K={...K,...JSON.parse(base),nombre:n};sel=selT=cruce=null;cuantas=0;guarda();editor()}
 async function abre(id){const p=store.get(KEY+".pend",null);let r=await lee("collages",id).catch(()=>null),d=r&&r.d;if(p&&p.id===id&&(!d||p.t>d.t))d=p;d=d&&M.normal(d);if(!d)return false;
   await cargaFotos(fotosDe(d));M.hojas(d.arbol).forEach(n=>{if(n.f&&!FO.has(n.f))n.f=null});d.resto=d.resto.filter(n=>FO.has(n.f));empieza(d);return true}
-function empieza(d){K=d;base=foto0();atrasP=[];alanteP=[];sel=selT=cruce=null;modo="plantilla";cuantas=0}
+function empieza(d){K=d;base=foto0();atrasP=[];alanteP=[];sel=selT=cruce=null;modo="plantilla";cuantas=0;virgen=false}
 function cierra(){const g=yaGuarda();K=null;FO.clear();return g}
 // Pone fotos: primero en el hueco dado, luego en los vacíos y, si no caben, busca una plantilla mayor
 function coloca(ids,primero){const nu=ids.map(f=>({...M.hueco(),f}));if(primero&&nu.length)M.pasa(nu.shift(),primero);
   for(const n of hj())if(!n.f&&nu.length)M.pasa(nu.shift(),n);
   if(nu.length){K.resto.push(...nu);const t=Math.min(M.MAXP,fotosDe(K).length);if(t>hj().length)ponPlantilla(t)}
   cuantas=0}
+// Las fotos sin sitio van primero a los huecos vacíos
+function ponResto(n){if(!K.resto.length)return false;for(const h of n?[n]:hj().filter(x=>!x.f))if(K.resto.length)M.pasa(K.resto.shift(),h);return true}
+// Pone una foto sin sitio: en un hueco vacío, en una plantilla mayor o partiendo el hueco más grande
+function daSitio(i){const [r]=K.resto.splice(i,1);if(!r)return;K.resto.unshift(r);const v=hj().find(x=>!x.f),n=hj().length;if(v)ponResto(v);else if(n<M.MAXP)ponPlantilla(n+1);
+  else{const q=[...MD.hs].sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(!M.divide(K,q.n,q.w>q.h?"c":"f")){toast("No caben más fotos: quita alguna antes");return}K.aj=K.fmt==="libre"}cuantas=0}
 const medidaK=()=>{const p=M.propK(K);return p<1?[1000*p,1000]:[1000,1000/p]};
 const orden=n=>K.fmt==="libre"?enteras(n):M.ordena(K,n,[...hj().filter(x=>x.f),...K.resto].map(prop),...medidaK());
 // Plantillas de n fotos sin recortar, cada una con su forma; primero las menos alargadas y con fotos de tamaño parecido
@@ -157,23 +164,26 @@ const forma=n=>n.h?n.d+"("+n.h.map(forma).join()+")":"0";
 function reajusta(){if(K.fmt!=="libre"||!K.aj)return;hj().forEach(n=>{n.z=1;n.e=false;n.x=n.y=.5});K.prop=M.sinRecorte(K,K.arbol,prop)}
 function ponPlantilla(n,id){const l=orden(n),p=l.find(x=>x.id===id)||l[0];M.ponArbol(K,p.arbol);K.pl=p.id;sel=null;if(K.fmt==="libre"){K.aj=true;reajusta()}}
 async function nuevo(files){if(!files.length)return;const ids=await importa(files);if(!ids.length)return;const d=collageNuevo();empieza(d);base="";coloca(ids);if(ids.length===1)K.pl="1.0";reajusta();base=foto0();guarda();ir("#c/"+K.id);
-  if(K.resto.length)toast(`Un collage lleva hasta ${M.MAXP} fotos por plantilla. ${cu(K.resto.length,"espera","esperan")} en Plantilla.`)}
+  if(K.resto.length)toast(`Las plantillas llegan a ${M.MAXP} fotos. Sin sitio: ${K.resto.length}, abajo en Plantilla`)}
 
 /* ===================== PANTALLAS ===================== */
 let vista="inicio",LISTA=[],urls=[];
 const cab=(iz,tit,de)=>`<header class="cab">${iz}<h1 tabindex="-1">${tit}</h1>${de}</header>`;
 async function ruta(){const h=location.hash,m=h.match(/^#c\/([\w-]+)$/);
-  if(m){if(!K||K.id!==m[1]){if(K)await cierra();if(!await abre(m[1])){toast("Ese collage ya no está en este dispositivo");history.replaceState(null,"","#");return ruta()}}vista="editor";editor(true);return}
-  if(K)await cierra();vista=h==="#ajustes"?"ajustes":"inicio";if(vista==="inicio")await inicio();else ajustes();scrollTo(0,0);const t=$("#app h1");if(t&&yaPintado)t.focus({preventScroll:true});yaPintado=true}
+  if(m){if(!K||K.id!==m[1]){if(K)await cierra();if(!await abre(m[1])){history.replaceState(null,"","#");await ruta();toast("Ese collage ya no está en este dispositivo");return}}vista="editor";editor(true);return}
+  if(vista==="editor")quitaToast();if(K)await cierra();vista=h==="#ajustes"?"ajustes":"inicio";if(vista==="inicio")await inicio();else ajustes();scrollTo(0,0);const t=$("#app h1");if(t&&yaPintado)t.focus({preventScroll:true});yaPintado=true}
 let yaPintado=false;
 const ir=h=>{history.pushState(null,"",h);return ruta()};
 async function recupera(){const p=store.get(KEY+".pend",null),d=p&&M.normal(p);if(!d)return;try{const r=await lee("collages",d.id);if(!r||r.t<d.t){await cargaFotos(fotosDe(d));await pon("collages",{id:d.id,t:d.t,d,mini:await miniatura(d).catch(()=>null)});if(!K)FO.clear()}store.del(KEY+".pend")}catch(e){}}
-const titulo=r=>r.d.nombre||`Collage del ${dia(parseInt(r.id.slice(0,-6),36)||r.t)}`;
+const nacio=r=>parseInt(r.id.slice(0,-6),36)||r.t;
+// Sin nombre, el día; si ese día hay más de uno, también la hora
+const titulo=r=>{if(r.d.nombre)return r.d.nombre;const d=dia(nacio(r));return `Collage del ${d}`+(LISTA.some(o=>o.id!==r.id&&!o.d.nombre&&dia(nacio(o))===d)?`, ${new Date(nacio(r)).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}`:"")};
+const cuentaF=d=>{const n=M.hojas(d.arbol).filter(x=>x.f).length;return cu(n,"foto","fotos")+(d.resto.length?` y ${d.resto.length} sin sitio`:"")};
 async function inicio(){document.body.classList.remove("editando");await guardando;LISTA=((await todo("collages").catch(()=>[]))||[]).map(r=>({...r,d:M.normal(r.d)})).filter(r=>r.d).sort((a,b)=>b.t-a.t);if(vista!=="inicio")return;
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];const src=r=>{if(!r.mini)return "";const u=URL.createObjectURL(r.mini);urls.push(u);return u};
   $("#app").innerHTML=cab("","Collage",`<button class="red" data-a="ajustes" aria-label="Ajustes">${ico("ajustes")}</button>`)+installBannerHTML()+
   `<button class="btn pri gr block" data-a="nuevo">${ico("mas")} Elegir fotos</button><button class="btn plano block" data-a="vacio">Empezar con una plantilla vacía</button>`+
-  (LISTA.length?`<h2>Mis collages</h2><ul class="rejilla">${LISTA.map(r=>`<li><button class="obra" data-abre="${esc(r.id)}"><span class="lam">${r.mini?`<img src="${src(r)}" alt="">`:""}</span><b>${esc(titulo(r))}</b><span class="sr">, </span><small>${cu(fotosDe(r.d).length,"foto","fotos")} · ${cuando(r.t)}</small></button><button class="red mn" data-menu="${esc(r.id)}" aria-label="Opciones de ${esc(titulo(r))}">${ico("puntos")}</button></li>`).join("")}</ul>`
+  (LISTA.length?`<h2>Mis collages</h2><p class="hint">Se guardan solos en este dispositivo.</p><ul class="rejilla">${LISTA.map(r=>`<li><button class="obra" data-abre="${esc(r.id)}"><span class="lam">${r.mini?`<img src="${src(r)}" alt="">`:""}</span><b>${esc(titulo(r))}</b><span class="sr">, </span><small>${cuentaF(r.d)} · ${cuando(r.t)}</small></button><button class="red mn" data-menu="${esc(r.id)}" aria-label="Opciones de ${esc(titulo(r))}">${ico("puntos")}</button></li>`).join("")}</ul>`
   :`<div class="muestra" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="hint centro">Elige de 1 a ${M.MAXP} fotos. La app te propone la plantilla que menos las recorta y luego la cambias a tu gusto.</p>`)}
 
 /* ---------- Editor ---------- */
@@ -181,11 +191,12 @@ const TABS=[["plantilla","Plantilla"],["formato","Formato"],["marco","Marco"],["
 let cv=null,cx=null,W=0,H=0,dpr=1;
 function editor(entra){document.body.classList.add("editando");
   if(entra||!$("#lienzo")){$("#app").innerHTML=`<div class="ed"><header class="cab"><button class="volver" data-a="volver">${ico("atras")}<span>Inicio</span></button><h1 class="sr" tabindex="-1">Editar collage</h1><div class="cab-b"><button class="red" id="b-des" data-a="deshacer" aria-label="Deshacer">${ico("deshacer")}</button><button class="red" id="b-reh" data-a="rehacer" aria-label="Rehacer">${ico("rehacer")}</button><button class="btn pri" data-a="compartir">${ico("compartir")}<span>Compartir</span></button></div></header>
-    <div id="mesa"><div id="lienzo"><canvas aria-hidden="true"></canvas><div id="capa"></div><i id="guia" hidden></i><i id="guia-h" hidden></i></div></div><section id="panel" aria-label="Herramientas"></section><nav class="tabs" aria-label="Herramientas del collage"></nav></div>`;
+    <div id="mesa"><div id="lienzo"><canvas aria-hidden="true"></canvas><div id="capa"></div><i id="guia" hidden></i><i id="guia-h" hidden></i></div>${PREF.ayuda?"":`<div id="ayuda" hidden><p>Toca una foto para cambiarla o intercambiarla. Arrástrala para encuadrarla. Se guarda solo.</p><button class="red" data-a="ayuda-x" aria-label="Quitar la ayuda">✕</button></div>`}</div><section id="panel" aria-label="Herramientas"></section><nav class="tabs" aria-label="Herramientas del collage"></nav></div>`;
     cv=$("#lienzo canvas");cx=cv.getContext("2d");mesaEventos();ro.disconnect();ro.observe($("#mesa"));if(entra){const h=$("#app h1");h.focus({preventScroll:true})}}
   mideMesa();panel();botones()}
-const ro=new ResizeObserver(()=>{if(vista==="editor"&&K&&$("#mesa")&&!G)mideMesa()});
-function mideMesa(){const m=$("#mesa"),a=m.clientWidth-24,b=m.clientHeight-20,p=M.propK(K);if(a<=0||b<=0)return;W=Math.min(a,b*p);H=W/p;dpr=Math.min(3,devicePixelRatio||1);const l=$("#lienzo");l.style.width=W+"px";l.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);monta()}
+const ro=new ResizeObserver(()=>{if(vista==="editor"&&K&&$("#mesa")&&!G){mideMesa();bordeP()}});
+function mideMesa(){const m=$("#mesa"),y=$("#ayuda");if(y)y.hidden=!hj().some(n=>n.f);const a=m.clientWidth-24,b=m.clientHeight-20-(y?y.offsetHeight:0),p=M.propK(K);if(a<=0||b<=0)return;W=Math.min(a,b*p);H=W/p;dpr=Math.min(3,devicePixelRatio||1);const l=$("#lienzo");l.style.width=W+"px";l.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);monta()}
+function quitaAyuda(){if(!PREF.ayuda){PREF.ayuda=true;guardaPref()}const y=$("#ayuda");if(y){y.remove();mideMesa()}}
 let raf=0;function repinta(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!K||!cx)return;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);cx.imageSmoothingQuality="high";pinta(cx,K,W,H,true)})}
 let MD={hs:[],ds:[]};
 function monta(){MD=M.medidas(K,W,H);const n=MD.hs.length;
@@ -206,33 +217,36 @@ const colores=(cual,v,nada)=>`<div class="fila-d" data-fila="col-${cual}" role="
 const flechas=q=>`<div class="fle" role="group" aria-label="Mover ${q}">${[["izq",-1,0,"a la izquierda"],["dcha",1,0,"a la derecha"],["arr",0,-1,"hacia arriba"],["aba",0,1,"hacia abajo"]].map(([i,x,y,t])=>`<button class="red" data-mv="${x},${y}" aria-label="Mover ${t}">${ico(i)}</button>`).join("")}</div>`;
 function mapa(a,p,cls){const w=p<1?46*p:46,h=p<1?46:46/p,q=M.medidas({arbol:a,ext:0,int:.055,banda:""},w,h).hs;return `<svg class="${cls||"map"}" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true">${q.map(r=>`<rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${r.w.toFixed(1)}" height="${r.h.toFixed(1)}" rx="1"/>`).join("")}</svg>`}
 function pPlantilla(){const n=cuantas||M.lim(hj().length,1,M.MAXP),l=orden(n),nf=fotosDe(K).length,vac=hj().filter(x=>!x.f).length,es=K.fmt==="libre",lib=!es&&n>1&&nf>1?enteras(n)[0]:null;
-  return `<div class="fila-d num" data-fila="num" role="group" aria-label="Número de huecos">${Array.from({length:M.MAXP},(_,i)=>`<button data-num="${i+1}" aria-pressed="${n===i+1}"><span class="sr">Plantillas de </span>${i+1}</button>`).join("")}</div>
+  return `${K.resto.length?`<p class="hint">Sin sitio: ${K.resto.length}. Toca para poner o ✕ para quitar.</p><div class="fila-d" data-fila="re" role="group" aria-label="Fotos sin sitio">${K.resto.map((q,i)=>`<span class="re"><button data-re="${i}" aria-label="Poner la foto sin sitio ${i+1}"><canvas width="88" height="88" aria-hidden="true"></canvas></button><button data-rx="${i}" aria-label="Quitar la foto sin sitio ${i+1}">✕</button></span>`).join("")}</div>`:""}<div class="fila-d num" data-fila="num" role="group" aria-label="Número de huecos">${Array.from({length:M.MAXP},(_,i)=>`<button data-num="${i+1}" aria-pressed="${n===i+1}"><span class="sr">Plantillas de </span>${i+1}</button>`).join("")}</div>
   <div class="fila-d" data-fila="pl" role="group" aria-label="Plantillas">${lib?`<button class="pla lib" data-lib="${lib.id}">${mapa(lib.arbol,lib.prop)}<span>Sin recortar</span></button>`:""}${l.map((p,i)=>`<button class="pla" data-pl="${p.id}" aria-pressed="${K.pl===p.id}" aria-label="Plantilla ${i+1}${i===0&&nf>1&&!es?", la que menos recorta":""}">${mapa(p.arbol,p.prop||M.propK(K))}</button>`).join("")}</div>
-  <div class="fila-d" data-fila="pa">${bt("mas-fotos","mas",vac&&nf?"Llenar huecos":"Añadir fotos")}${nf>1&&!es?bt("encajar","encajar","Recortar menos"):""}${hj().length>1?bt("igualar","igualar","Igualar huecos"):""}</div>${K.resto.length?`<p class="hint">${cu(K.resto.length,"foto espera","fotos esperan")} sitio: elige una plantilla con más huecos.</p>`:""}${es?`<p class="hint">Sin recortar: la imagen toma la forma de tus fotos. Para una medida fija, elige otro Formato.</p>`:""}`}
-function pFormato(){return `<div class="fila-d" data-fila="fmt" role="group" aria-label="Formato">${FMT.map(([k,t])=>{const li=k==="libre",p=li?K.fmt==="libre"?K.prop:1.4:M.FORMATOS[k],w=p<1?46*p:46,h=p<1?46:46/p;return `<button class="fmt" data-fmt="${k}" aria-pressed="${K.fmt===k}"><span class="fc"><i${li?` class="li"`:""} style="width:${w}px;height:${h}px"></i></span><b>${li?"Libre":k}</b> <span>${t}</span></button>`}).join("")}</div>`}
-function pMarco(){return desl("r-ext","Borde",K.ext,0,.12,.002,`${Math.round(K.ext/.12*100)} %`)+desl("r-int","Separación",K.int,0,.08,.002,`${Math.round(K.int/.08*100)} %`)+desl("r-radio","Esquinas",K.radio,0,1,.01,`${Math.round(K.radio*100)} %`)+colores("marco",K.color)+
-  `<div class="seg" role="group" aria-label="Banda para el título">${[["","Sin banda"],["arriba","Banda arriba"],["abajo","Banda abajo"]].map(([v,t])=>`<button data-banda="${v}" aria-pressed="${K.banda===v}">${t}</button>`).join("")}</div>`}
-function pTexto(){return `<div class="fila-d" data-fila="tx">${bt("texto","mas","Añadir texto")}${K.textos.map(t=>`<button class="hr" data-tx="${esc(t.id)}">${ico("texto")}<span>${esc(t.txt.replace(/\s+/g," ").slice(0,14))}${t.txt.length>14?"…":""}</span></button>`).join("")}</div><p class="hint">${K.textos.length?"Toca un texto para cambiarlo y arrástralo para moverlo.":"Con una banda (en Marco), el título queda fuera de las fotos."}</p>`}
-function pUnTexto(t){return `<div class="pc"><h2>Texto</h2><button class="red" data-a="suelta" aria-label="Cerrar las opciones del texto">✕</button></div><div class="fila-d" data-fila="ta">${bt("editar","editar","Escribir")}${bt("quita-texto","quitar","Quitar")}</div>
-  <h3>Estilo</h3><div class="fila-d" data-fila="es" role="group" aria-label="Estilo del texto">${ESTILOS.map(([n,e],i)=>`<button class="est" data-est="${i}" aria-pressed="${llevaEstilo(e,t)}" aria-label="Estilo ${n}"><canvas data-mu="${i}" aria-hidden="true"></canvas></button>`).join("")}</div>
-  <h3>Alinear</h3><div class="seg" role="group" aria-label="Alinear a lo ancho">${[["left","Izquierda"],["center","Centro"],["right","Derecha"]].map(([v,n])=>`<button data-ah="${v}" aria-pressed="${t.ah===v}">${n}</button>`).join("")}</div><div class="seg" role="group" aria-label="Alinear a lo alto">${[["arriba","Arriba"],["medio","En medio"],["abajo","Abajo"],...(K.banda?[["banda","Banda"]]:[])].map(([v,n])=>`<button data-av="${v}" aria-pressed="${t.av===v}">${n}</button>`).join("")}</div>
-  ${textoCaja(t,W,H).ls.length>1?`<h3>Líneas</h3><div class="fila-d" data-fila="li" role="group" aria-label="Líneas del texto">${[["left","A la izquierda"],["center","Centradas"],["right","A la derecha"]].map(([v,n])=>`<button class="hr al ${v}" data-al="${v}" aria-pressed="${t.al===v}"><i></i><span>${n}</span></button>`).join("")}</div>`:""}
-  <h3>Tipo de letra</h3><div class="fila-d" data-fila="le" role="group" aria-label="Tipo de letra">${Object.entries(LETRAS).map(([k,l])=>`<button class="let" data-let="${k}" aria-pressed="${t.fuente===k}" style="font-family:${l[1]};font-weight:${l[2]}">${l[0]}</button>`).join("")}</div>
-  ${desl("r-tam","Tamaño",t.tam,.025,.3,.0025,`${Math.round(t.tam*100)} %`)}<h3>Letra</h3>${colores("letra",t.color)}<h3>Fondo</h3>${colores("fondo",t.fondo,true)}<div class="seg" role="group" aria-label="Forma del fondo">${FORMAS.map(([v,n])=>`<button data-forma="${v}" aria-pressed="${t.forma===v}">${n}</button>`).join("")}</div>
-  <h3>Efectos</h3><div class="seg" role="group" aria-label="Efectos">${EFECTOS.map(([k,n])=>`<button data-ef="${k}" aria-pressed="${!!t[k]}">${n}</button>`).join("")}</div><h3>Mover</h3>${flechas("el texto")}`}
+  <div class="fila-d" data-fila="pa">${bt("mas-fotos","mas",vac&&nf?"Llenar huecos":"Añadir fotos")}${nf>1&&!es?bt("encajar","encajar","Recortar menos"):""}${hj().length>1?bt("igualar","igualar","Igualar huecos"):""}</div>${es?`<p class="hint">Sin recortar: la imagen toma la forma de tus fotos. Para una medida fija, elige otro Formato.</p>`:""}`}
+function pFormato(){return `<div class="fmts" role="group" aria-label="Formato">${FMT.map(([k,t])=>{const li=k==="libre",p=li?K.fmt==="libre"?K.prop:1.4:M.FORMATOS[k],w=p<1?26*p:26,h=p<1?26:26/p;return `<button class="fmt" data-fmt="${k}" aria-pressed="${K.fmt===k}"><span class="fc"><i${li?` class="li"`:""} style="width:${w}px;height:${h}px"></i></span><b>${li?"Libre":k}</b> <span class="fn">${t}</span></button>`}).join("")}</div>`}
+function pMarco(){return desl("r-ext","Borde",K.ext,0,.12,.002,`${Math.round(K.ext/.12*100)} %`)+desl("r-int","Separación",K.int,0,.08,.002,`${Math.round(K.int/.08*100)} %`)+desl("r-radio","Esquinas",K.radio,0,1,.01,`${Math.round(K.radio*100)} %`)+
+  `<div class="seg" role="group" aria-label="Banda para el título">${[["","Sin banda"],["arriba","Banda arriba"],["abajo","Banda abajo"]].map(([v,t])=>`<button data-banda="${v}" aria-pressed="${K.banda===v}">${t}</button>`).join("")}</div>`+colores("marco",K.color)}
+function pTexto(){return `<div class="fila-d" data-fila="tx">${bt("texto","mas","Añadir texto")}${K.textos.map(t=>`<button class="hr" data-tx="${esc(t.id)}">${ico("texto")}<span>${esc(t.txt.replace(/\s+/g," ").slice(0,14))}${t.txt.length>14?"…":""}</span></button>`).join("")}</div><p class="hint">${K.textos.length?"Toca un texto para cambiarlo y otra vez para escribir. Arrástralo para moverlo; con dos dedos cambia de tamaño.":"Con una banda (en Marco), el título queda fuera de las fotos."}</p>`}
+const APS=[["estilo","Estilo"],["letra","Letra"],["color","Color"],["sitio","Sitio"]];
+function pUnTexto(t){return `<div class="pc"><h2 class="sr">Texto</h2><button class="pil" data-a="editar">${ico("editar")}<span>Escribir</span></button><button class="pil" data-a="quita-texto">${ico("quitar")}<span>Quitar</span></button><button class="red" data-a="suelta" aria-label="Cerrar las opciones del texto">✕</button></div>
+  <div class="aps" role="group" aria-label="Opciones del texto">${APS.map(([k,n])=>`<button data-ap="${k}" aria-pressed="${apT===k}">${n}</button>`).join("")}</div>`+
+  {estilo:()=>`${desl("r-tam","Tamaño",t.tam,.025,.3,.0025,`${Math.round(t.tam*100)} %`)}<div class="fila-d dosf" data-fila="es" role="group" aria-label="Estilo del texto">${ESTILOS.map(([n,e],i)=>`<button class="est" data-est="${i}" aria-pressed="${llevaEstilo(e,t)}" aria-label="Estilo ${n}"><canvas data-mu="${i}" aria-hidden="true"></canvas></button>`).join("")}</div>`,
+  letra:()=>`<div class="fila-d" data-fila="le" role="group" aria-label="Tipo de letra">${Object.entries(LETRAS).map(([k,l])=>`<button class="let" data-let="${k}" aria-pressed="${t.fuente===k}" style="font-family:${l[1]};font-weight:${l[2]}">${l[0]}</button>`).join("")}</div><h3>Efectos</h3><div class="seg" role="group" aria-label="Efectos">${EFECTOS.map(([k,n])=>`<button data-ef="${k}" aria-pressed="${!!t[k]}">${n}</button>`).join("")}</div>`,
+  color:()=>`<h3>Color de la letra</h3>${colores("letra",t.color)}<h3>Color del fondo</h3>${colores("fondo",t.fondo,true)}<h3>Forma del fondo</h3><div class="seg" role="group" aria-label="Forma del fondo">${FORMAS.map(([v,n])=>`<button data-forma="${v}" aria-pressed="${t.forma===v}">${n}</button>`).join("")}</div>`,
+  sitio:()=>`<div class="seg" role="group" aria-label="Alinear a lo ancho">${[["left","Izquierda"],["center","Centro"],["right","Derecha"]].map(([v,n])=>`<button data-ah="${v}" aria-pressed="${t.ah===v}">${n}</button>`).join("")}</div><div class="seg" role="group" aria-label="Alinear a lo alto">${[["arriba","Arriba"],["medio","En medio"],["abajo","Abajo"],...(K.banda?[["banda","Banda"]]:[])].map(([v,n])=>`<button data-av="${v}" aria-pressed="${t.av===v}">${n}</button>`).join("")}</div>
+  ${textoCaja(t,W,H).ls.length>1?`<h3>Líneas</h3><div class="fila-d" data-fila="li" role="group" aria-label="Líneas del texto">${[["left","A la izquierda"],["center","Centradas"],["right","A la derecha"]].map(([v,n])=>`<button class="hr al ${v}" data-al="${v}" aria-pressed="${t.al===v}"><i></i><span>${n}</span></button>`).join("")}</div>`:""}<h3>Mover</h3>${flechas("el texto")}`}[apT]()}
 function pFoto(n){const N=hj().length,F=FO.get(n.f);
   if(cruce!=null)return `<div class="pc"><h2>Intercambiar</h2><button class="red" data-a="suelta" aria-label="Cancelar">✕</button></div><p>Toca el hueco con el que quieres cambiarla.</p>`;
   return `<div class="pc"><h2>${n.f?"Foto":"Hueco"} ${sel+1} de ${N}</h2><button class="red" data-a="suelta" aria-label="Cerrar las opciones de la foto">✕</button></div>
   <div class="fila-d" data-fila="fo">${bt("cambiar","cambiar",n.f?"Cambiar foto":"Poner foto")}${N>1?bt("cruzar","cruzar","Intercambiar"):""}${F?bt("girar","girar","Girar")+bt("espejo","espejo","Espejo")+bt("entera","entera","Foto entera",`aria-pressed="${n.e}"`):""}${N<M.MAXH?bt("divc","divc","Dividir a lo ancho")+bt("divf","divf","Dividir a lo alto"):""}${F?bt("vaciar","vaciar","Quitar foto"):""}${N>1?bt("quitar","quitar","Quitar hueco"):""}</div>
   ${F?desl("r-zoom","Ampliar",n.z,1,6,.02,`${n.z.toFixed(1).replace(".",",")} veces`):""}<div class="dos">${F?`<div><h3>Mover la foto</h3>${flechas("la foto")}</div>`:""}${N>1?`<div><h3>Tamaño del hueco</h3><div class="fle" role="group" aria-label="Tamaño del hueco">${[["c",-1,"menos","Más estrecho","Ancho"],["c",1,"mas","Más ancho",""],["f",-1,"menos","Más bajo","Alto"],["f",1,"mas","Más alto",""]].map(([d,s,i,t,r])=>`${r?`<span>${r}</span>`:""}<button class="red" data-ta="${d},${s}" aria-label="${t}">${ico(i)}</button>`).join("")}</div></div>`:""}</div>`}
 let clave="";
-function panel(foco){const p=$("#panel");if(!p)return;const t=textoSel(),n=elegida(),cl=t?"t"+selT:n?"f"+sel:modo,y=cl===clave?p.scrollTop:0,xs={};if(cl===clave)p.querySelectorAll("[data-fila]").forEach(e=>xs[e.dataset.fila]=e.scrollLeft);const nueva=cl!==clave;clave=cl;
-  p.innerHTML=t?pUnTexto(t):n?pFoto(n):{plantilla:pPlantilla,formato:pFormato,marco:pMarco,texto:pTexto}[modo]();p.scrollTop=y;if(t)muestras();
+function panel(foco){const p=$("#panel");if(!p)return;const t=textoSel(),n=elegida(),cl=t?"t"+selT+apT:n?"f"+sel:modo,y=cl===clave?p.scrollTop:0,xs={};if(cl===clave)p.querySelectorAll("[data-fila]").forEach(e=>xs[e.dataset.fila]=e.scrollLeft);const nueva=cl!==clave;clave=cl;
+  p.innerHTML=t?pUnTexto(t):n?pFoto(n):{plantilla:pPlantilla,formato:pFormato,marco:pMarco,texto:pTexto}[modo]();p.scrollTop=y;if(t&&apT==="estilo")muestras();p.querySelectorAll("[data-re] canvas").forEach((c,i)=>{const F=K.resto[i]&&FO.get(K.resto[i].f);if(F)pintaFoto(c.getContext("2d"),{n:{...M.hueco(),r:K.resto[i].r,m:K.resto[i].m},x:0,y:0,w:88,h:88},F,F.img,0)});
   p.querySelectorAll("[data-fila]").forEach(e=>{if(e.dataset.fila in xs)e.scrollLeft=xs[e.dataset.fila];const a=e.querySelector('[aria-pressed="true"]');if(a&&(nueva||e.dataset.fila==="num"||e.dataset.fila==="pl"&&foco==="pl")&&(a.offsetLeft<e.scrollLeft||a.offsetLeft+a.offsetWidth>e.scrollLeft+e.clientWidth))e.scrollLeft=a.offsetLeft-e.clientWidth/2+a.offsetWidth/2;borde(e)});
   $(".tabs").innerHTML=TABS.map(([k,l])=>`<button data-modo="${k}"${!t&&!n&&modo===k?' aria-current="true"':""}>${ico(k)}<span>${l}</span></button>`).join("");
-  if(foco&&foco!=="pl"){const e=$(foco);if(e)e.focus({preventScroll:true})}}
+  if(foco&&foco!=="pl"){const e=$(foco);if(e)e.focus({preventScroll:true})}bordeP()}
+// Si el panel sigue hacia abajo, se difumina por ahí
+function bordeP(){const p=$("#panel");if(p)p.classList.toggle("mas",p.scrollTop+p.clientHeight<p.scrollHeight-6)}
 const borde=e=>{e.classList.toggle("mas-izq",e.scrollLeft>4);e.classList.toggle("mas-dcha",e.scrollLeft+e.clientWidth<e.scrollWidth-4)};
-document.addEventListener("scroll",e=>{if(e.target.dataset&&e.target.dataset.fila)borde(e.target)},true);
+document.addEventListener("scroll",e=>{if(e.target.id==="panel")bordeP();if(e.target.dataset&&e.target.dataset.fila)borde(e.target)},true);
 // Tras un cambio de una sola vez: se ve, se apunta y el foco sigue en su botón
 function hecho(foco){reajusta();confirma();mideMesa();panel(foco)}
 
@@ -244,12 +258,14 @@ function divEn(x,y,t){let b=-1,m=t;MD.ds.forEach((d,i)=>{const v=d.d==="c",a=Mat
 function empiezaDiv(i){const d=MD.ds[i],p0=d.n.p.slice(),a=p0[d.i],b=p0[d.i+1];d.pos0=d.pos;const im=[d.pos+((b-a)/2)*d.util/d.S];MD.ds.forEach(o=>{if(o!==d&&o.d===d.d&&!(o.n===d.n))im.push(o.pos)});return {tipo:"div",i,d,p0,im,pego:false}}
 function mesaEventos(){const m=$("#mesa");
   m.addEventListener("pointerdown",e=>{if(e.button>0||!K)return;ded.set(e.pointerId,[e.clientX,e.clientY]);const [x,y]=donde(e.clientX,e.clientY);
+    if(ded.size===2&&G&&G.tipo==="txt"){const [a,b]=[...ded.values()];for(const id of ded.keys())try{m.setPointerCapture(id)}catch(x){}G={tipo:"dosT",o:G.o,d0:Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1])),t0:G.o.tam,movido:true};$("#guia").hidden=$("#guia-h").hidden=true;return}
     if(ded.size===2&&G&&(G.tipo==="foto"||G.tipo==="nada")){pellizca();return}
     if(ded.size>1)return;const t=e.target.closest("[data-t]"),d=e.target.closest("[data-d]");
     if(t){const o=K.textos.find(q=>q.id===t.dataset.t);const q=textoCaja(o,W,H);G={tipo:"txt",o,x0:(q.x+q.w/2)/W,y0:(q.y+q.h/2)/H}}
-    else{const i=d?+d.dataset.d:divEn(x,y,14),h=huecoEn(x,y);G=i>=0&&cruce==null?empiezaDiv(i):h>=0&&MD.hs[h].n.f&&cruce==null?{tipo:"foto",h}:{tipo:"nada",h}}
+    else{const i=d?+d.dataset.d:divEn(x,y,14),h=huecoEn(x,y);G=i>=0&&cruce==null?empiezaDiv(i):h>=0&&MD.hs[h].n.f&&cruce==null?{tipo:"foto",h,x0:MD.hs[h].n.x,y0:MD.hs[h].n.y}:{tipo:"nada",h}}
     G.x=G.ux=e.clientX;G.y=G.uy=e.clientY;G.id=e.pointerId});
   m.addEventListener("pointermove",e=>{if(!ded.has(e.pointerId)||!G)return;ded.set(e.pointerId,[e.clientX,e.clientY]);
+    if(G.tipo==="dosT"){const [a,b]=[...ded.values()];if(!b)return;G.o.tam=M.lim(G.t0*Math.hypot(a[0]-b[0],a[1]-b[1])/G.d0,.025,.3);ponCapa();return}
     if(G.tipo==="dos"){const [a,b]=[...ded.values()];if(!b)return;const q=MD.hs[G.h],F=FO.get(q.n.f),dist=Math.hypot(a[0]-b[0],a[1]-b[1]),[mx,my]=donde((a[0]+b[0])/2,(a[1]+b[1])/2);
       M.desplaza(q.n,F,q.w,q.h,mx-G.mx,my-G.my);G.mx=mx;G.my=my;M.amplia(q.n,F,q.w,q.h,G.z0*dist/G.d0,mx-q.x-q.w/2,my-q.y-q.h/2);repinta();return}
     if(e.pointerId!==G.id)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
@@ -257,14 +273,20 @@ function mesaEventos(){const m=$("#mesa");
     if(G.tipo==="foto"){const q=MD.hs[G.h];M.desplaza(q.n,FO.get(q.n.f),q.w,q.h,e.clientX-G.ux,e.clientY-G.uy);G.ux=e.clientX;G.uy=e.clientY;repinta()}
     else if(G.tipo==="div"){const pe=M.mueveDiv(G.d,G.p0,G.d.d==="c"?dx:dy,Math.min(36,G.d.util/12),G.im,6);if(pe&&!G.pego)vibra(8);G.pego=pe;$(`[data-d="${G.i}"]`).classList.toggle("iman",pe);ponCapa()}
     else if(G.tipo==="txt"){arrastraTexto(G.o,(G.x0+dx/W)*W,(G.y0+dy/H)*H);ponCapa()}});
-  const fin=e=>{if(!ded.delete(e.pointerId)||!G)return;if(G.tipo==="dos"){if(ded.size){const [id,p]=[...ded][0];G={tipo:"foto",h:G.h,x:p[0],y:p[1],ux:p[0],uy:p[1],id,movido:true};return}G.movido=true}
-    const g=G;if(ded.size)return;G=null;$("#guia").hidden=$("#guia-h").hidden=true;$$(".div.iman").forEach(x=>x.classList.remove("iman"));if(g.movido){noClic=Date.now();if(g.tipo!=="txt")K.aj=false;confirma();if(g.tipo==="foto"||g.tipo==="dos"){if(sel!==g.h){sel=g.h;selT=null}monta();panel()}else if(g.tipo==="txt"){sel=null;selT=g.o.id;monta();panel()}}};
+  const fin=e=>{if(!ded.delete(e.pointerId)||!G)return;if(G.tipo==="dos"){if(ded.size){const [id,p]=[...ded][0];G={tipo:"foto",h:G.h,x:p[0],y:p[1],ux:p[0],uy:p[1],id,movido:true,dos:true};return}G.movido=true}
+    const g=G;if(ded.size)return;G=null;$("#guia").hidden=$("#guia-h").hidden=true;$$(".div.iman").forEach(x=>x.classList.remove("iman"));if(!g.movido)return;noClic=Date.now();
+    if(g.tipo==="txt"||g.tipo==="dosT"){confirma();sel=null;selT=g.o.id;monta();panel();return}
+    if(g.tipo==="div"){K.aj=false;confirma();return}if(g.tipo==="nada")return;
+    // Encuadrar una foto no cambia de panel. Si el dedo pedía otra cosa, se dice cómo se hace
+    const q=MD.hs[g.h],n=q.n,a=M.encuadre(n,FO.get(n.f),q.w,q.h),mov=g.dos||g.tipo==="dos"?1e9:Math.hypot((n.x-g.x0)*a.a,(n.y-g.y0)*a.b),d=Math.hypot(e.clientX-g.x,e.clientY-g.y),otro=huecoEn(...donde(e.clientX,e.clientY));
+    if(mov>=1)K.aj=false;else{n.x=g.x0;n.y=g.y0}confirma();quitaAyuda();if(sel!=null){sel=g.h;monta();panel()}
+    if(e.type==="pointerup"){if(otro>=0&&otro!==g.h&&mov<d/2)toast("Para cambiarla de sitio, toca la foto y pulsa «Intercambiar»");else if(mov<1)toast("Por ese lado ya se ve entera. Amplíala con dos dedos para moverla")}};
   m.addEventListener("pointerup",fin);m.addEventListener("pointercancel",fin);
   m.addEventListener("wheel",e=>{const [x,y]=donde(e.clientX,e.clientY),i=huecoEn(x,y),q=MD.hs[i],F=q&&FO.get(q.n.f);if(!F)return;e.preventDefault();M.amplia(q.n,F,q.w,q.h,(q.n.e?1:q.n.z)*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),x-q.x-q.w/2,y-q.y-q.h/2);repinta();clearTimeout(ruedaT);ruedaT=setTimeout(()=>{if(K){K.aj=false;confirma();panel()}},250)},{passive:false});
   m.addEventListener("click",e=>{if(Date.now()-noClic<350){noClic=0;return}const t=e.target.closest("[data-t]");
-    if(t){sel=cruce=null;selT=t.dataset.t;monta();panel();return}
+    if(t){if(selT===t.dataset.t){hojaTexto(textoSel());return}sel=cruce=null;selT=t.dataset.t;monta();panel();return}
     let h=e.target.closest("[data-h]"),i=h?+h.dataset.h:-1;if(e.target.closest("[data-d]")){if(!e.detail)return;i=huecoEn(...donde(e.clientX,e.clientY))}
-    if(i<0){sueltaTodo();return}toca(i,!e.detail)});
+    if(e.target.closest("#ayuda"))return;if(i<0){sueltaTodo();return}const q=MD.hs[i],[x,y]=donde(e.clientX,e.clientY);toca(i,!e.detail,!e.detail||Math.hypot(x-q.x-q.w/2,y-q.y-q.h/2)<30)});
   // Los iPhone amplían la página con dos dedos aunque la zona no lo permita
   m.addEventListener("gesturestart",e=>e.preventDefault())}
 let ruedaT;
@@ -279,35 +301,45 @@ function arrastraTexto(t,x,y){t.ah=t.av="";t.x=M.lim(x/W,.02,.98);t.y=M.lim(y/H,
   const a=$("#guia"),b=$("#guia-h");a.hidden=gx==null;b.hidden=gy==null;if(gx!=null)a.style.left=gx-1+"px";if(gy!=null)b.style.top=gy-1+"px"}
 function pellizca(){const [a,b]=[...ded.values()],[mx,my]=donde((a[0]+b[0])/2,(a[1]+b[1])/2),h=G.tipo==="foto"?G.h:huecoEn(mx,my),q=MD.hs[h];if(!q||!FO.has(q.n.f))return;for(const id of ded.keys())try{$("#mesa").setPointerCapture(id)}catch(e){}G={tipo:"dos",h,d0:Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1])),z0:q.n.e?1:q.n.z,mx,my}}
 function sueltaTodo(foco){sel=selT=cruce=null;if(K){monta();panel(foco)}}
-function toca(i,tecla){const n=hj()[i];if(!n)return;
+// En un hueco vacío, el «+» pone una foto; el resto del hueco solo lo elige, para dividirlo o quitarlo
+function toca(i,tecla,mas){const n=hj()[i];if(!n)return;
   if(cruce!=null){const a=hj()[cruce];cruce=null;if(a!==n){const c={...a};M.pasa(n,a);M.pasa(c,n);di("Intercambiadas")}sel=i;hecho(tecla?`[data-h="${i}"]`:null);return}
-  const era=sel===i;selT=null;sel=era&&n.f?null:i;monta();panel(tecla?`[data-h="${i}"]`:null);if(!n.f)llena(n)}
+  const era=sel===i,foco=tecla?`[data-h="${i}"]`:null;selT=null;if(!n.f&&mas&&ponResto(n)){sel=null;hecho(foco);return}
+  sel=era&&(n.f||!mas)?null:i;monta();panel(foco);if(n.f)quitaAyuda();else if(mas)llena(n)}
 function llena(n){pideFotos(true,async fs=>{const ids=await importa(fs);if(!K||!ids.length)return;const m=hj().includes(n)?n:null;sel=null;coloca(ids,m);hecho(`[data-modo="plantilla"]`)})}
 function mueveFoto(dx,dy){const q=MD.hs[sel],F=q&&FO.get(q.n.f);if(!F)return;const x=q.n.x,y=q.n.y;M.desplaza(q.n,F,q.w,q.h,dx,dy);if(x===q.n.x&&y===q.n.y)di("No se puede mover más: amplía la foto");else K.aj=false;repinta();confirma()}
 
 /* ---------- Textos ---------- */
-function hojaTexto(t){openSheet(t?"Cambiar el texto":"Añadir texto",`<div class="campo"><label for="tx-t">Texto</label><textarea id="tx-t" maxlength="300" rows="3">${esc(t?t.txt:"")}</textarea></div>`,`<button class="btn pri block" data-a="guarda-texto">${t?"Guardar":"Añadir"}</button>`);HT=t;const a=$("#tx-t");a.focus();a.setSelectionRange(a.value.length,a.value.length)}
+function hojaTexto(t){openSheet(t?"Cambiar el texto":"Añadir texto",`<div class="campo"><label for="tx-t">Texto</label><textarea id="tx-t" maxlength="300" rows="3">${esc(t?t.txt:"")}</textarea></div><button class="btn pri btn-tit" data-a="guarda-texto">${t?"Guardar":"Añadir"}</button>`,"");HT=t;const a=$("#tx-t");a.focus();a.setSelectionRange(a.value.length,a.value.length)}
 let HT=null;
 async function guardaTexto(){const v=$("#tx-t").value.replace(/\s+$/,"").slice(0,300);if(!v.trim()){$("#tx-t").focus();toast("Escribe algo");return}let t=HT;await closeSheet();if(!K)return;
   if(t&&K.textos.includes(t))t.txt=v;else{const b=M.bandaRect(K,W,H),lleno=b&&K.textos.some(o=>{const q=textoCaja(o,W,H),y=q.y+q.h/2;return y>b.y&&y<b.y+b.h}),en=b&&!lleno;t={...estiloPara(ESTILOS[0][1],{}),id:nuevoId(),txt:v,x:.5,y:en?(b.y+b.h/2)/H:M.lim(.86-K.textos.length*.12,.1,.9),tam:.08,fuente:"titulo",color:en?contra(K.color):"#ffffff",fondo:en?"":"#000000",al:"center",ah:"center",av:en?"banda":""};K.textos.push(t)}
   sel=null;selT=t.id;modo="texto";hecho()}
+// Con el teclado abierto, las ventanas quedan encima de él
+const VV=window.visualViewport;if(VV){const f=()=>{const h=VV.scale>1.02?0:innerHeight-VV.height-VV.offsetTop;document.documentElement.style.setProperty("--tec",(h>80?Math.round(h):0)+"px")};VV.addEventListener("resize",f);VV.addEventListener("scroll",f)}
 
 /* ---------- Compartir ---------- */
 let SAL=null;
 async function hojaCompartir(){const vac=hj().filter(n=>!n.f).length;sel=selT=cruce=null;monta();panel();
-  openSheet("Compartir",`<div class="prev" id="prev"><p role="status">Preparando la imagen…</p></div>${vac?`<p class="hintbox">${vac===1?"Hay un hueco vacío: saldrá":`Hay ${vac} huecos vacíos: saldrán`} del color del marco.</p>`:""}${segP("calidad","Tamaño",[["alta","Grande"],["normal","Normal"]])}${segP("tipo","Archivo",[["jpg","JPG"],["png","PNG"]])}`,`<button class="btn pri block" data-a="envia" id="b-env" disabled>${ico("compartir")} Compartir o guardar</button><button class="btn block" data-a="baja" id="b-baja" disabled>Descargar</button>`);prepara()}
+  const re=K.resto.length,av=[vac?(vac===1?"Hay un hueco vacío: saldrá":`Hay ${vac} huecos vacíos: saldrán`)+" del color del marco.":"",re?(re===1?"Una foto sin sitio no saldrá":`${re} fotos sin sitio no saldrán`)+" en la imagen.":""].filter(Boolean).join(" ");
+  openSheet("Compartir",`<div class="prev" id="prev"><p role="status">Preparando la imagen…</p></div>${av?`<p class="hintbox">${av}</p>`:""}`,`<button class="btn pri block" data-a="envia" id="b-env" disabled>${ico("compartir")} Compartir o guardar</button>${IS_IOS?`<p class="hint" id="h-env">Para tenerla en Fotos, elige «Guardar imagen».</p>`:""}<button class="btn block" data-a="baja" id="b-baja" disabled>Descargar</button>
+    <button class="fila" id="b-op" data-a="opciones" aria-expanded="false" aria-controls="ops"><span><b>Opciones</b> <small></small></span><i aria-hidden="true">›</i></button><div id="ops" hidden><div class="campo"><label for="nom-c">Nombre</label><input id="nom-c" type="text" maxlength="60" value="${esc(K.nombre)}" placeholder="Sin nombre" autocomplete="off"></div>${segP("calidad","Tamaño",[["alta","Grande"],["normal","Normal"]])}${segP("tipo","Archivo",[["jpg","JPG"],["png","PNG"]])}</div>`);prepara()}
+const nomArch=()=>(K.nombre.normalize("NFD").replace(/[^\w ]/g,"").trim().replace(/ +/g,"-").toLowerCase()||"collage")+"."+PREF.tipo;
 const segP=(k,t,l)=>`<p class="et">${t}</p><div class="seg" role="group" aria-label="${t}">${l.map(([v,n])=>`<button data-pref="${k}" data-v="${v}" aria-pressed="${PREF[k]===v}">${n}</button>`).join("")}</div>`;
 let turno=0;
-async function prepara(){const mi=++turno,p=$("#prev");if(!p||!K)return;SAL=null;["#b-env","#b-baja"].forEach(s=>$(s).disabled=true);p.innerHTML='<p role="status">Preparando la imagen…</p>';
+async function prepara(){const mi=++turno,p=$("#prev");if(!p||!K)return;SAL=null;$("#b-op small").textContent=`Tamaño ${PREF.calidad==="alta"?"grande":"normal"}, ${PREF.tipo.toUpperCase()}`;["#b-env","#b-baja"].forEach(s=>$(s).disabled=true);p.innerHTML='<p role="status">Preparando la imagen…</p>';
   let r=null,menos=false;const copia=JSON.parse(JSON.stringify(K)),l=PREF.calidad==="alta"?2160:1080;
   try{r=await exporta(copia,l,PREF.tipo)}catch(e){if(l>1080)try{r=await exporta(copia,1080,PREF.tipo);menos=true}catch(e){}}
-  if(mi!==turno||!$("#prev"))return;if(!r){p.innerHTML='<p role="status">No se ha podido crear la imagen. Prueba con el tamaño Normal.</p>';return}
-  const n=(K.nombre.normalize("NFD").replace(/[^\w ]/g,"").trim().replace(/ +/g,"-").toLowerCase()||"collage")+"."+PREF.tipo;SAL=new File([r.b],n,{type:r.b.type});
+  if(mi!==turno||!$("#prev"))return;if(!r){p.innerHTML='<p role="status">No se ha podido crear la imagen. Prueba con el tamaño Normal, en Opciones.</p>';return}
+  SAL=new File([r.b],nomArch(),{type:r.b.type});
   const u=URL.createObjectURL(r.b);p.innerHTML=`<img src="${u}" alt="Vista previa del collage"><p class="hint" role="status">${r.W} × ${r.H} px · ${(r.b.size/1048576).toFixed(1).replace(".",",")} MB${menos?" · En este móvil no cabe el tamaño Grande":""}</p>`;p.querySelector("img").onload=()=>URL.revokeObjectURL(u);
-  const sh=puedeCompartir(SAL);$("#b-env").hidden=!sh;$("#b-env").disabled=false;const b=$("#b-baja");b.disabled=false;b.classList.toggle("pri",!sh)}
+  const sh=puedeCompartir(SAL);$("#b-env").hidden=!sh;$("#b-env").disabled=false;const b=$("#b-baja");b.disabled=false;b.classList.toggle("pri",!sh);b.hidden=sh&&(IS_IOS||IS_ANDROID);const he=$("#h-env");if(he)he.hidden=!sh}
 const puedeCompartir=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
 function baja(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
-async function envia(){if(!SAL)return;try{await navigator.share({files:[SAL]})}catch(e){if(e.name!=="AbortError"){baja(SAL,SAL.name)}}}
+async function envia(){if(!SAL)return;const f=SAL;try{await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return;baja(f,f.name)}if(SAL===f)await closeSheet();toast("Hecho")}
+async function descarga(){if(!SAL)return;baja(SAL,SAL.name);await closeSheet();toast("Imagen descargada")}
+
+function hojaAyuda(){openSheet("Cómo se usa",`<ul><li><b>Cambiar una foto:</b> tócala. Abajo salen girar, espejo, dividir su hueco y lo demás.</li><li><b>Encuadrarla:</b> arrástrala. Con dos dedos se amplía.</li><li><b>Cambiar dos fotos de sitio:</b> toca una, pulsa «Intercambiar» y toca la otra.</li><li><b>Cambiar el tamaño de los huecos:</b> arrastra las separaciones.</li><li><b>Textos:</b> toca uno para cambiarlo y otra vez para escribir. Arrástralo para moverlo; con dos dedos cambia de tamaño.</li><li><b>Guardar:</b> no hace falta. Cada cambio se guarda solo en Mis collages.</li></ul>`)}
 
 /* ---------- Mis collages ---------- */
 function hojaMenu(id){const r=LISTA.find(x=>x.id===id);if(!r)return;ME=r;openSheet(esc(titulo(r)),`<div class="campo"><label for="nom">Nombre</label><input id="nom" type="text" maxlength="60" value="${esc(r.d.nombre)}" placeholder="${esc(titulo(r))}" autocomplete="off"></div>`,`<button class="btn pri block" data-a="pon-nombre">Guardar el nombre</button><button class="btn block" data-a="duplica">Duplicar</button><button class="btn danger block" data-a="borra">Borrar</button>`)}
@@ -318,6 +350,7 @@ async function trasMenu(fn){const r=ME;await closeSheet();try{await fn(r)}catch(
 const fila=(a,t,s,c="")=>`<button class="fila ${c}" data-a="${a}"><span><b>${t}</b>${s?` <small>${s}</small>`:""}</span><i aria-hidden="true">›</i></button>`;
 function ajustes(foco){document.body.classList.remove("editando");$("#app").innerHTML=cab(`<button class="volver" data-a="volver">${ico("atras")}<span>Inicio</span></button>`,"Ajustes","")+
   `<h2>Apariencia</h2><section class="card">${segP("fs","Tamaño de letra",[["s","Pequeña"],["m","Normal"],["l","Grande"],["xl","Muy grande"]])}${segP("theme","Aspecto",[["auto","Automático"],["light","Claro"],["dark","Oscuro"]])}</section>
+  <h2>Ayuda</h2><section class="card filas">${fila("ayuda","Cómo se usa","Lo que se hace con el dedo")}</section>
   <h2>Instalar en el móvil</h2><section class="card filas">${isStandalone()?`<p class="hint">✓ Ya la estás usando como app instalada.</p>`:fila("instalar","Cómo añadirla a la pantalla de inicio","Sin tienda y sin registrarse")}</section>
   <h2>Tus collages</h2><section class="card filas">${fila("copia","Guardar copia",PREF.copiaT?"Última copia: "+cuando(PREF.copiaT):"Los collages y sus fotos, en un archivo")}${fila("restaurar","Restaurar copia","Añade los que falten, sin borrar nada")}${fila("borrar-todo","Borrar todo","Los collages y sus fotos","danger")}</section>
   <h2>Acerca de</h2><section class="card"><div class="about"><img src="icon-192.png" alt="" width="56" height="56"><div><b>Collage</b><br><span class="hint">Creada por Carlos Moreno Otto</span></div></div><p class="hint">© 2026 Carlos Moreno Otto. Todos los derechos reservados. Uso personal gratuito.</p><div class="fila-b"><a class="btn" href="${REPO}/issues" target="_blank" rel="noopener">Contacto y sugerencias</a><button class="btn" data-a="privacidad">Privacidad</button></div></section>
@@ -344,7 +377,7 @@ async function leeCopia(f){let o=null;try{o=JSON.parse(await f.text())}catch(e){
 let hojaEnHist=false,cerrando=null,vuelve=null,PQ=null,hojaT=0;
 addEventListener("popstate",()=>{if(cerrando){const r=cerrando;cerrando=null;r();return}if(!$("#sheet").hidden){hojaEnHist=false;quitaHoja();return}ruta()});
 function openSheet(tit,cuerpo,pie){if(cerrando){const r=cerrando;cerrando=()=>{r();openSheet(tit,cuerpo,pie)};return}const s=$("#sheet");if(s.hidden)vuelve=document.activeElement;if(!hojaEnHist){history.pushState({hoja:1},"",location.hash||"#");hojaEnHist=true}
-  s.innerHTML=`<div class="sheet-bg" data-cierra><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><button class="red xbtn" data-cierra aria-label="Cerrar">✕</button><h2 id="sh-t">${tit}</h2>${cuerpo}<div class="pila">${pie||`<button class="btn pri block" data-cierra>Entendido</button>`}</div></div></div>`;
+  s.innerHTML=`<div class="sheet-bg" data-cierra><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><button class="red xbtn" data-cierra aria-label="Cerrar">✕</button><h2 id="sh-t">${tit}</h2>${cuerpo}<div class="pila">${pie??`<button class="btn pri block" data-cierra>Entendido</button>`}</div></div></div>`;
   s.hidden=false;hojaT=Date.now();document.body.classList.add("con-hoja");$("#app").inert=true;s.querySelector(".xbtn").focus()}
 function quitaHoja(){const s=$("#sheet");s.hidden=true;s.innerHTML="";PQ=HT=SAL=null;turno++;document.body.classList.remove("con-hoja");$("#app").inert=false;if(vuelve&&document.contains(vuelve))vuelve.focus({preventScroll:true})}
 function closeSheet(){if($("#sheet").hidden)return Promise.resolve();quitaHoja();if(!hojaEnHist)return Promise.resolve();hojaEnHist=false;return new Promise(r=>{cerrando=r;history.back()})}
@@ -423,9 +456,9 @@ function openInstall(){
 
 /* ===================== EVENTOS ===================== */
 const conFoto=fn=>{const n=elegida();if(n){fn(n)}};
-const ACC={nuevo:()=>pideFotos(true,nuevo),vacio:()=>{const d=collageNuevo();empieza(d);cuantas=0;ponPlantilla(4,"4.0");base=foto0();guarda();ir("#c/"+K.id)},
-  ajustes:()=>ir("#ajustes"),volver:()=>ir("#"),deshacer:()=>{vuelveA(atrasP,alanteP);di("Deshecho")},rehacer:()=>{vuelveA(alanteP,atrasP);di("Rehecho")},compartir:hojaCompartir,envia,baja:()=>SAL&&baja(SAL,SAL.name),
-  suelta:()=>sueltaTodo(`[data-modo="${modo}"]`),"mas-fotos":()=>pideFotos(true,async fs=>{const ids=await importa(fs);if(!K||!ids.length)return;coloca(ids);hecho('[data-a="mas-fotos"]');if(K.resto.length)toast(`${cu(K.resto.length,"foto espera","fotos esperan")} sitio`)}),
+const ACC={nuevo:()=>pideFotos(true,nuevo),vacio:()=>{const d=collageNuevo();empieza(d);virgen=true;ponPlantilla(4,"4.0");base=foto0();ir("#c/"+K.id)},
+  ajustes:()=>ir("#ajustes"),volver:()=>ir("#"),deshacer:()=>{vuelveA(atrasP,alanteP);di("Deshecho")},rehacer:()=>{vuelveA(alanteP,atrasP);di("Rehecho")},compartir:hojaCompartir,envia,baja:descarga,opciones:()=>{const o=$("#ops"),b=$("#b-op");o.hidden=!o.hidden;b.setAttribute("aria-expanded",String(!o.hidden));if(!o.hidden)o.scrollIntoView({block:"nearest"})},"ayuda-x":quitaAyuda,ayuda:hojaAyuda,
+  suelta:()=>sueltaTodo(`[data-modo="${modo}"]`),"mas-fotos":()=>K.resto.length&&hj().some(n=>!n.f)?(ponResto(),hecho('[data-a="mas-fotos"]')):pideFotos(true,async fs=>{const ids=await importa(fs);if(!K||!ids.length)return;coloca(ids);hecho('[data-a="mas-fotos"]');if(K.resto.length)toast(`Fotos sin sitio: ${K.resto.length}`)}),
   encajar:()=>{const [a,b]=medidaK(),n=M.reparte(K,a,b,prop);hecho('[data-a="encajar"]');toast(n?"Fotos recolocadas para recortar menos":"Ya están como menos se recortan")},
   igualar:()=>{M.iguala(K.arbol);K.aj=false;K.pl=null;hecho('[data-a="igualar"]')},
   cambiar:()=>conFoto(n=>pideFotos(false,async fs=>{const ids=await importa(fs);if(!K||!ids.length||!hj().includes(n))return;M.pasa({...M.hueco(),f:ids[0]},n);hecho('[data-a="cambiar"]')})),
@@ -454,7 +487,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cie
   if(b.id==="inst-copy"){const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent="✓ Enlace copiado"}).catch(()=>{b.textContent=u});return}
   if(d.a){if(ACC[d.a]&&!b.disabled)ACC[d.a](d);return}
   if(!K||vista!=="editor")return;
-  if(d.modo){modo=d.modo;sel=selT=cruce=null;cuantas=0;monta();panel(`[data-modo="${modo}"]`);$("#panel").scrollTop=0}
+  if(d.ap){apT=d.ap;panel(`[data-ap="${d.ap}"]`)}
+  else if(d.re){daSitio(+d.re);hecho('[data-a="mas-fotos"]')}
+  else if(d.rx){K.resto.splice(+d.rx,1);hecho('[data-a="mas-fotos"]')}
+  else if(d.modo){modo=d.modo;sel=selT=cruce=null;cuantas=0;monta();panel(`[data-modo="${modo}"]`);$("#panel").scrollTop=0}
   else if(d.num){cuantas=+d.num;const v=K.pl&&K.pl.split(".")[0]===d.num;if(!v)ponPlantilla(cuantas);hecho(`[data-num="${d.num}"]`)}
   else if(d.lib){K.fmt="libre";ponPlantilla(+d.lib.split(".")[0],d.lib);cuantas=0;hecho(`[data-pl="${d.lib}"]`);di("Sin recortar: la imagen toma la forma de tus fotos")}
   else if(d.pl){ponPlantilla(+d.pl.split(".")[0],d.pl);hecho(`[data-pl="${d.pl}"]`)}
@@ -472,7 +508,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cie
   else if(d.mv){const [x,y]=d.mv.split(",").map(Number),t=textoSel();if(t){desalinea(t);$$("[data-ah],[data-av]").forEach(e=>e.setAttribute("aria-pressed","false"));t.x=M.lim(t.x+x*.02,.02,.98);t.y=M.lim(t.y+y*.02,.02,.98);ponCapa();confirma()}else mueveFoto(x*W*.03,y*H*.03)}
   else if(d.ta){const [q,s]=d.ta.split(",");if(M.talla(K,elegida(),q,s*.04)){K.aj=false;ponCapa();confirma()}else di("No se puede más")}});
 const RANGO={"r-ext":v=>K.ext=v,"r-int":v=>K.int=v,"r-radio":v=>K.radio=v,"r-tam":v=>{const t=textoSel();if(t)t.tam=v},"r-zoom":v=>{const q=MD.hs[sel],F=q&&FO.get(q.n.f);if(F){K.aj=false;M.amplia(q.n,F,q.w,q.h,v,0,0);const b=$('[data-a="entera"]');if(b)b.setAttribute("aria-pressed","false")}}};
-document.addEventListener("input",e=>{const t=e.target;if(!K)return;if(RANGO[t.id]){RANGO[t.id](+t.value);t.setAttribute("aria-valuetext",t.id==="r-zoom"?`${(+t.value).toFixed(1).replace(".",",")} veces`:t.id==="r-tam"?`${Math.round(t.value*100)} %`:`${Math.round(t.value/t.max*100)} %`);if(K.fmt==="libre"&&K.aj&&/r-(ext|int)/.test(t.id)){reajusta();mideMesa()}else ponCapa()}
+document.addEventListener("input",e=>{const t=e.target;if(!K)return;if(t.id==="nom-c"){K.nombre=t.value.trim().slice(0,60);guarda();if(SAL)SAL=new File([SAL],nomArch(),{type:SAL.type});return}if(RANGO[t.id]){RANGO[t.id](+t.value);t.setAttribute("aria-valuetext",t.id==="r-zoom"?`${(+t.value).toFixed(1).replace(".",",")} veces`:t.id==="r-tam"?`${Math.round(t.value*100)} %`:`${Math.round(t.value/t.max*100)} %`);if(K.fmt==="libre"&&K.aj&&/r-(ext|int)/.test(t.id)){reajusta();mideMesa()}else ponCapa()}
   else if(t.dataset.cole){ponColor(t.dataset.cole,t.value);ponCapa()}});
 document.addEventListener("change",async e=>{const t=e.target;if(t.id==="arch"){const f=[...t.files],fn=alElegir;alElegir=null;if(f.length&&fn)fn(f);return}
   if(t.id==="arch-copia"){const f=t.files[0];t.value="";if(f)leeCopia(f);return}
@@ -510,7 +546,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 aspecto();
 if(/[?&]u=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);
 const pideInst=/[?&]instalar\b/.test(location.search);if(pideInst)history.replaceState(null,"",location.pathname);
-(async()=>{await recupera();await ruta();if(!guardaOk)falla();if(pideInst&&!isStandalone())openInstall();limpiaFotos();letras.then(()=>{if(K){ponCapa();muestras()}});
+(async()=>{await recupera();await ruta();if(!guardaOk)falla();if(pideInst&&!isStandalone())openInstall();limpiaFotos();letras.then(()=>{if(K&&cv){ponCapa();muestras()}});
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const v=store.get("collage-version",null);store.set("collage-version",VERSION);if(v&&verCmp(VERSION,v)>0&&$("#sheet").hidden)verNovedades(v)})();
 if(EN_WEB&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}));
