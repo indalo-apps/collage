@@ -1,0 +1,30 @@
+# Collage · Tus fotos en una sola imagen
+
+© 2026 **Carlos Moreno Otto**. Todos los derechos reservados (ver [LICENSE](LICENSE)).
+
+App para unir fotos en una sola imagen y compartirla: 76 plantillas de 1 a 12 fotos, separaciones que se arrastran, encuadre de cada foto, huecos que se dividen o se quitan, bordes, esquinas, textos y ocho formatos. Todo se queda en el dispositivo.
+
+Se publica con GitHub Pages: https://indalo-apps.github.io/collage/
+
+**Versión 1.0**: primera versión.
+
+## Archivos
+`index.html` (la página), `app.css` (estilos), `motor.js` (plantillas, medidas y encuadre; también en node), `app.js` (pantallas, datos y dibujo), `sw.js` (sin conexión), `fuentes/`, `herramientas/` (sellado e iconos) y `tests/`.
+
+Las mismas funciones pintan la pantalla, la miniatura y la imagen final. Cada foto se guarda en IndexedDB en dos tamaños: 2400 px para la imagen final y 1100 px para trabajar.
+
+## Sacar una versión nueva
+Subir `<meta name="app-version">` en `index.html`, añadir la entrada en `NOVEDADES` (`app.js`) y ejecutar `node herramientas/sellar.js`, que pone las huellas `?r=`, la caché de `sw.js` y `version.json`.
+
+## Pruebas
+```
+npm i --no-save playwright axe-core
+node tests/prueba.js
+```
+GitHub las pasa en cada cambio y solo publica la web si van bien (`.github/workflows/publicar.yml`).
+
+## Fuentes
+Tipos de letra: Bricolage Grotesque, Playfair Display, Caveat y Barlow Condensed, con licencia SIL Open Font License 1.1, y Special Elite, con Apache License 2.0 (textos en `fuentes/`).
+
+## Aviso
+Es una ayuda para componer fotos y puede contener errores. Las fotos originales no se tocan; consérvalas siempre.

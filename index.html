@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  Collage · Tus fotos en una sola imagen
+  © 2026 Carlos Moreno Otto. Todos los derechos reservados.
+  Prohibida la copia, modificación o distribución total o parcial sin autorización del autor.
+  https://indalo-apps.github.io/collage/
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-QOlvwvTAmvEYBPRdUpL+UyWvow2UDt9S6I17QCQ5CX4='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="1.0">
+<meta name="theme-color" content="#efefed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a1b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Collage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Collage · Tus fotos en una sola imagen</title>
+<meta name="author" content="Carlos Moreno Otto">
+<meta name="description" content="Une varias fotos en una sola imagen: plantillas, bordes, textos y formatos para compartir. Autor: Carlos Moreno Otto.">
+<meta name="copyright" content="© 2026 Carlos Moreno Otto. Todos los derechos reservados.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Collage">
+<meta property="og:title" content="Collage · Tus fotos en una sola imagen">
+<meta property="og:description" content="Elige tus fotos y la app propone la plantilla que menos las recorta. Gratis, sin registrarse y sin enviar tus fotos.">
+<meta property="og:url" content="https://indalo-apps.github.io/collage/">
+<meta property="og:image" content="https://indalo-apps.github.io/collage/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Collage: un cuadro partido en cuatro huecos de distinto tamaño">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var p=JSON.parse(localStorage.getItem("collage.v1.pref"))||{};if(p.theme=="dark"||p.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="app.css?r=0c76197c">
+</head>
+<body>
+<div id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
+<div id="aviso-guardado" role="alert" hidden>⚠ Este navegador no deja guardar: los collages se perderán al cerrar.</div>
+<main id="app"></main>
+<input type="file" id="arch" accept="image/*" hidden>
+<input type="file" id="arch-copia" accept=".json,application/json" hidden>
+<div id="sheet" hidden></div>
+<div id="espera" role="status" hidden><p></p></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="voz" aria-live="assertive"></div>
+
+<script src="motor.js?r=0c76197c"></script>
+<script src="app.js?r=0c76197c"></script>
+</body>
+</html>
