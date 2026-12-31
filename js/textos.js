@@ -6,6 +6,11 @@ let HT=null;
 async function guardaTexto(){const v=$("#tx-t").value.replace(/\s+$/,"").slice(0,300);if(!v.trim()){$("#tx-t").focus();toast("Escribe algo");return}let t=HT;await closeSheet();if(!K)return;
   if(t&&K.textos.includes(t))t.txt=v;else{const b=M.bandaRect(K,W,H),lleno=b&&K.textos.some(o=>{const q=textoCaja(o,W,H),y=q.y+q.h/2;return y>b.y&&y<b.y+b.h}),en=b&&!lleno;t={...estiloPara(ESTILOS[0][1],{}),id:nuevoId(),txt:v,x:.5,y:en?(b.y+b.h/2)/H:M.lim(.86-K.textos.length*.12,.1,.9),tam:.08,fuente:"titulo",color:en?contra(K.color):"#ffffff",fondo:en?"":"#000000",al:"center",ah:"center",av:en?"banda":"",gi:0};K.textos.push(t)}
   sel=null;selT=t.id;modo="texto";hecho()}
+// «Solo este» o «Todos»: a qué textos llegan los cambios de estilo, letra y color. El sitio, el giro y lo escrito son siempre de cada uno
+let juntos=false;
+const vanJuntos=()=>juntos&&K.textos.length>1,destinos=t=>vanJuntos()?K.textos:t?[t]:[];
+// Con «Todos», el tamaño cambia en la misma proporción: el título sigue siendo más grande que el subtítulo. Se parte de lo último guardado, para que ir y volver con el mando no lo descuadre
+function ponTam(t,v){v=M.lim(v,.025,.3);if(vanJuntos()){const a=new Map(JSON.parse(base).textos.map(o=>[o.id,o.tam])),k=v/(a.get(t.id)||t.tam);for(const o of K.textos)if(o!==t)o.tam=M.lim((a.get(o.id)||o.tam)*k,.025,.3)}t.tam=v}
 const MAX_T=20;
 // Otra línea con la misma letra: la copia sale justo debajo (o encima, si no cabe) y queda elegida para escribir en ella
 function duplicaTexto(){const t=textoSel();if(!t)return;if(K.textos.length>=MAX_T){toast(`Caben ${MAX_T} textos`);return}const q=textoCaja(t,W,H),d=q.h*1.1,g=q.g,cx=q.x+q.w/2,cy=q.y+q.h/2,s=cy+Math.cos(g)*d+q.bh/2>H?-1:1;
