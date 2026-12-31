@@ -1,9 +1,9 @@
 /* Collage · motor: plantillas, medidas y encuadre, sin tocar la página. © 2026 Carlos Moreno Otto. Todos los derechos reservados. */
 // Un collage es un árbol: {d:"c"|"f", p:[pesos], h:[hijos]} reparte en columnas («c») o en filas («f»), y las hojas son los huecos:
-// {f:id de la foto o null, x, y: punto de la foto (0 a 1) que cae en el centro del hueco, z: ampliación (1 = llena justo), r: cuartos de vuelta, m: espejo, e: foto entera}
+// {f:id de la foto o null, x, y: punto de la foto (0 a 1) que cae en el centro del hueco, z: ampliación (1 = llena justo), r: cuartos de vuelta, m: espejo, e: foto entera, l: luz y c: contraste (de -1 a 1), g: en blanco y negro}
 (function(raiz,fab){if(typeof module==="object"&&module.exports)module.exports=fab();else raiz.MOTOR=fab()})(this,function(){
 "use strict";
-const hueco=()=>({f:null,x:.5,y:.5,z:1,r:0,m:false,e:false});
+const hueco=()=>({f:null,x:.5,y:.5,z:1,r:0,m:false,e:false,l:0,c:0,g:false});
 const nodo=d=>(...a)=>{const p=Array.isArray(a[0])?a.shift():a.map(()=>1);return {d,p,h:a.map(x=>x===0?hueco():x)}};
 const c=nodo("c"),f=nodo("f"),C=n=>c(...Array(n).fill(0)),F=n=>f(...Array(n).fill(0));
 // Plantillas por número de fotos
@@ -65,7 +65,7 @@ function gira(n){n.r=(n.r+1)%4;[n.x,n.y]=[1-n.y,n.x]}
 function espejo(n){n.r=(4-n.r)%4;n.m=!n.m;n.x=1-n.x}
 // Parte de la foto que se pierde al llenar un hueco (0 = nada)
 const pierde=(ap,ah)=>1-Math.min(ap/ah,ah/ap);
-const pasa=(a,b)=>{const {f,x,y,z,r,m,e}=a;Object.assign(b,{f,x,y,z,r,m,e})};
+const pasa=(a,b)=>{const {f,x,y,z,r,m,e,l=0,c=0,g=false}=a;Object.assign(b,{f,x,y,z,r,m,e,l,c,g})};
 function costes(K,arbol,W,H){return medidas({...K,arbol},W,H).hs.map(q=>q.w/q.h)}
 // Plantillas de n fotos, de menos a más recorte, con las fotos en su orden. props: proporción de cada foto
 function ordena(K,n,props,W,H){return PLANTILLAS[n].map((p,i)=>{const a=p(),q=costes(K,a,W,H);let s=0,k=0,peor=0;q.forEach((r,j)=>{if(props[j]){const t=pierde(props[j],r);s+=t;peor=Math.max(peor,t);k++}});return {i,arbol:a,id:n+"."+i,coste:k?s/k+peor*.15:0}}).sort((a,b)=>a.coste-b.coste||a.i-b.i)}
@@ -74,6 +74,11 @@ function reparte(K,W,H,prop){const q=medidas(K,W,H).hs,o=q.map(x=>({...x.n})),ar
  const p=(k,j)=>o[k].f&&prop(o[k])?pierde(prop(o[k]),ar[j]):0;
  while(hay&&v++<50){hay=false;for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++)if(p(j,i)+p(i,j)<p(i,i)+p(j,j)-1e-6){[o[i],o[j]]=[o[j],o[i]];hay=true}}
  let n=0;q.forEach((x,i)=>{if(x.n.f!==o[i].f)n++;pasa(o[i],x.n)});return n}
+// Baraja las fotos entre los huecos que tienen foto. De varios repartos al azar se queda con el que menos recorta de los que no se han visto aún («vistos»)
+function baraja(K,W,H,prop,vistos=[],azar=Math.random){const q=medidas(K,W,H).hs.filter(x=>x.n.f),o=q.map(x=>({...x.n})),ar=q.map(x=>x.w/x.h),clave=l=>l.map(n=>n.f).join(),ya=clave(o);let mejor=null;
+ for(let v=0;v<24;v++){const l=o.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(azar()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const k=clave(l);if(k===ya)continue;
+  const c=l.reduce((a,n,i)=>a+(prop(n)?pierde(prop(n),ar[i]):0),0)+(vistos.includes(k)?1e3:0);if(!mejor||c<mejor.c)mejor={l,c,k}}
+ if(!mejor)return null;q.forEach((x,i)=>pasa(mejor.l[i],x.n));return mejor.k}
 // Cambia de plantilla: las fotos pasan en orden; las que no caben esperan en «resto»
 function ponArbol(K,arbol){const l=[...hojas(K.arbol).filter(n=>n.f),...(K.resto||[])].map(n=>({...n})),q=hojas(arbol);q.forEach((n,i)=>{if(l[i])pasa(l[i],n)});K.arbol=arbol;K.resto=l.slice(q.length)}
 function padre(a,n){if(!a.h)return null;const i=a.h.indexOf(n);if(i>=0)return {n:a,i};for(const k of a.h){const r=padre(k,n);if(r)return r}return null}
@@ -91,10 +96,10 @@ function talla(K,n,d,k){let x=n,p;while((p=padre(K.arbol,x))&&p.n.d!==d)x=p.n;if
  const nu=p.n.p.map((q,i)=>i===p.i?nv:q*(S-nv)/o);if(nu.some(q=>q<m*.99))return false;p.n.p=nu;return true}
 // Deja un collage guardado en condiciones, o devuelve null
 function normal(o){try{let n=0;const N=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?lim(v,a,b):d},col=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
- const H=a=>({f:typeof a.f==="string"?a.f:null,x:N(a.x,0,1,.5),y:N(a.y,0,1,.5),z:N(a.z,1,6,1),r:Math.round(N(a.r,0,3,0)),m:a.m===true,e:a.e===true});
+ const H=a=>({f:typeof a.f==="string"?a.f:null,x:N(a.x,0,1,.5),y:N(a.y,0,1,.5),z:N(a.z,1,6,1),r:Math.round(N(a.r,0,3,0)),m:a.m===true,e:a.e===true,l:N(a.l,-1,1,0),c:N(a.c,-1,1,0),g:a.g===true});
  const A=(a,k)=>{if(k>20||!a||typeof a!=="object")throw 0;if(!Array.isArray(a.h)){if(++n>MAXH)throw 0;return H(a)}
   if(a.h.length<2||!Array.isArray(a.p)||a.p.length!==a.h.length||!["c","f"].includes(a.d)||a.p.some(p=>!(p>0&&p<1e6)))throw 0;return {d:a.d,p:a.p.slice(),h:a.h.map(x=>A(x,k+1))}};
  return {id:String(o.id),t:N(o.t,0,9e15,0),nombre:String(o.nombre||"").slice(0,60),fmt:FORMATOS[o.fmt]||o.fmt==="libre"?o.fmt:"1:1",prop:N(o.prop,1/3,3,1),aj:o.aj===true,arbol:A(o.arbol,0),pl:typeof o.pl==="string"?o.pl:null,
   resto:(Array.isArray(o.resto)?o.resto:[]).filter(a=>a&&typeof a.f==="string").slice(0,40).map(H),ext:N(o.ext,0,.15,.03),int:N(o.int,0,.1,.02),radio:N(o.radio,0,1,0),color:col(o.color,"#ffffff"),banda:["arriba","abajo"].includes(o.banda)?o.banda:"",
-  textos:(Array.isArray(o.textos)?o.textos:[]).slice(0,20).map(t=>({id:String(t.id),txt:String(t.txt||"").slice(0,300),x:N(t.x,0,1,.5),y:N(t.y,0,1,.5),tam:N(t.tam,.02,.4,.08),fuente:String(t.fuente||"titulo"),color:col(t.color,"#ffffff"),fondo:col(t.fondo,""),al:["left","center","right"].includes(t.al)?t.al:"center",ah:["left","center","right"].includes(t.ah)?t.ah:"",av:["arriba","medio","abajo","banda"].includes(t.av)?t.av:"",forma:["redonda","marco","filetes"].includes(t.forma)?t.forma:"",may:t.may===true,som:t.som===true,cont:t.cont===true,hue:t.hue===true,esp:N(t.esp,0,.3,0)}))}}catch(e){return null}}
-return {sitioTexto,propK,sinRecorte,hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});
+  textos:(Array.isArray(o.textos)?o.textos:[]).slice(0,20).map(t=>({id:String(t.id),txt:String(t.txt||"").slice(0,300),x:N(t.x,0,1,.5),y:N(t.y,0,1,.5),tam:N(t.tam,.02,.4,.08),fuente:String(t.fuente||"titulo"),color:col(t.color,"#ffffff"),fondo:col(t.fondo,""),al:["left","center","right"].includes(t.al)?t.al:"center",ah:["left","center","right"].includes(t.ah)?t.ah:"",av:["arriba","medio","abajo","banda"].includes(t.av)?t.av:"",forma:["redonda","marco","filetes"].includes(t.forma)?t.forma:"",may:t.may===true,som:t.som===true,cont:t.cont===true,hue:t.hue===true,esp:N(t.esp,0,.3,0),gi:N(t.gi,-180,180,0)}))}}catch(e){return null}}
+return {sitioTexto,propK,sinRecorte,hueco,PLANTILLAS,FORMATOS,MAXP,MAXH,hojas,esq,lim,zona,bandaRect,medidas,mueveDiv,encuadre,ajusta,desplaza,amplia,gira,espejo,pierde,ordena,reparte,baraja,ponArbol,padre,divide,quita,iguala,talla,normal,pasa}});

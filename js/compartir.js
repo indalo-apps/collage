@@ -1,0 +1,24 @@
+/* Collage · la imagen que se comparte. © 2026 Carlos Moreno Otto. Todos los derechos reservados. */
+"use strict";
+/* ---------- Compartir ---------- */
+let SAL=null;
+async function hojaCompartir(){const vac=hj().filter(n=>!n.f).length;sel=selT=cruce=null;if(vista==="editor"){monta();panel()}
+  const re=K.resto.length,av=[vac?(vac===1?"Hay un hueco vacío: saldrá":`Hay ${vac} huecos vacíos: saldrán`)+" del color del marco.":"",re?(re===1?"Una foto sin sitio no saldrá":`${re} fotos sin sitio no saldrán`)+" en la imagen.":""].filter(Boolean).join(" ");
+  openSheet("Compartir",`<div class="prev" id="prev"><p role="status">Preparando la imagen…</p></div>${av?`<p class="hintbox">${av}</p>`:""}`,`<button class="btn pri block" data-a="envia" id="b-env" disabled>${ico("compartir")} Compartir o guardar</button>${IS_IOS?`<p class="hint" id="h-env">Para tenerla en Fotos, elige «Guardar imagen».</p>`:""}<button class="btn block" data-a="baja" id="b-baja" disabled>Descargar</button>
+    <button class="fila" id="b-op" data-a="opciones" aria-expanded="false" aria-controls="ops"><span><b>Opciones</b> <small></small></span><i aria-hidden="true">›</i></button><div id="ops" hidden><div class="campo"><label for="nom-c">Nombre</label><input id="nom-c" type="text" maxlength="60" value="${esc(K.nombre)}" placeholder="${esc(fechaDe(fotosDe(K))||"Sin nombre")}" autocomplete="off"></div>${segP("calidad","Tamaño",[["alta","Grande"],["normal","Normal"]])}${segP("tipo","Archivo",[["jpg","JPG"],["png","PNG"]])}</div>`);prepara()}
+const nomArch=()=>((K.nombre||fechaDe(fotosDe(K))).replace("–","-").normalize("NFD").replace(/[^\w -]/g,"").trim().replace(/ +/g,"-").toLowerCase()||"collage")+"."+PREF.tipo;
+const segP=(k,t,l)=>`<p class="et">${t}</p><div class="seg" role="group" aria-label="${t}">${l.map(([v,n])=>`<button data-pref="${k}" data-v="${v}" aria-pressed="${PREF[k]===v}">${n}</button>`).join("")}</div>`;
+let turno=0;
+async function prepara(){const mi=++turno,p=$("#prev");if(!p||!K)return;SAL=null;$("#b-op small").textContent=`Tamaño ${PREF.calidad==="alta"?"grande":"normal"}, ${PREF.tipo.toUpperCase()}`;["#b-env","#b-baja"].forEach(s=>$(s).disabled=true);p.innerHTML='<p role="status">Preparando la imagen…</p>';
+  let r=null,menos=false;const copia=JSON.parse(JSON.stringify(K)),l=PREF.calidad==="alta"?2160:1080;
+  try{r=await exporta(copia,l,PREF.tipo)}catch(e){if(l>1080)try{r=await exporta(copia,1080,PREF.tipo);menos=true}catch(e){}}
+  if(mi!==turno||!$("#prev"))return;if(!r){p.innerHTML='<p role="status">No se ha podido crear la imagen. Prueba con el tamaño Normal, en Opciones.</p>';return}
+  SAL=new File([r.b],nomArch(),{type:r.b.type});
+  const u=URL.createObjectURL(r.b);p.innerHTML=`<img src="${u}" alt="Vista previa del collage"><p class="hint" role="status">${r.W} × ${r.H} px · ${(r.b.size/1048576).toFixed(1).replace(".",",")} MB${menos?" · En este móvil no cabe el tamaño Grande":""}</p>`;p.querySelector("img").onload=()=>URL.revokeObjectURL(u);
+  const sh=puedeCompartir(SAL);$("#b-env").hidden=!sh;$("#b-env").disabled=false;const b=$("#b-baja");b.disabled=false;b.classList.toggle("pri",!sh);b.hidden=sh&&(IS_IOS||IS_ANDROID);const he=$("#h-env");if(he)he.hidden=!sh}
+const puedeCompartir=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+function baja(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+async function envia(){if(!SAL)return;const f=SAL;try{await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return;baja(f,f.name)}if(SAL===f)await closeSheet();toast("Hecho")}
+async function descarga(){if(!SAL)return;baja(SAL,SAL.name);await closeSheet();toast("Imagen descargada")}
+
+function hojaAyuda(){openSheet("Cómo se usa",`<ul><li><b>Cambiar una foto:</b> tócala. Abajo salen tres apartados: Foto (cambiarla, girarla, ampliarla), Luz (luz, contraste, blanco y negro) y Hueco (dividirlo, quitarlo, su tamaño).</li><li><b>Encuadrarla:</b> arrástrala. Con dos dedos se amplía.</li><li><b>Cambiar dos fotos de sitio:</b> toca una, pulsa «Intercambiar» y toca la otra. «Barajar», en Plantilla, las reparte todas de otra manera.</li><li><b>Cambiar el tamaño de los huecos:</b> arrastra las separaciones.</li><li><b>Textos:</b> toca uno para cambiarlo y otra vez para escribir. Arrástralo para moverlo; con dos dedos cambia de tamaño y se gira.</li><li><b>Letras:</b> en un texto, «Letra» y «Ver todas». Se ven por categorías, con su nombre o con tu texto, y el ♡ guarda tus favoritas. Las tuyas se añaden en Ajustes › Mis tipografías.</li><li><b>Combinaciones:</b> en Texto, un título y un subtítulo que casan.</li><li><b>Guardar:</b> no hace falta. Cada cambio se guarda solo en Mis collages.</li><li><b>Repetir un diseño:</b> en Mis collages, los tres puntos y «Usar de modelo».</li></ul>`)}
