@@ -26,7 +26,7 @@ const ACC={nuevo:()=>pideFotos(true,nuevo),vacio:()=>{const d=collageNuevo();emp
   privacidad:()=>openSheet("Privacidad",`<p>Collage no recoge ningún dato. No hay cuentas, analítica ni publicidad.</p><p>Tus fotos y las tipografías que añadas <b>no salen de este dispositivo</b>: solo sale la imagen que tú compartas. Si borras los datos del navegador o quitas la app, los collages se pierden: guarda una copia desde Ajustes.</p><p>«Contacto y sugerencias» abre GitHub, que tiene sus propias normas.</p>`),
   novedades:()=>verNovedades(null),
   buscar:async()=>{$("#upd").textContent="Buscando…";const v=await buscarVersion(true),m=$("#upd");if(m)m.textContent=!v?"No se ha podido comprobar. Prueba con conexión.":verCmp(v,VERSION)>0?`Hay una versión nueva (${v}). Se instalará en un momento.`:`Tienes la última versión (${VERSION}).`}};
-function ponColor(c,v){if(c==="marco")K.color=v;else{const t=textoSel();if(!t)return;t[c==="letra"?"color":"fondo"]=v}}
+function ponColor(c,v){if(c==="marco")K.color=v;else for(const t of destinos(textoSel()))t[c==="letra"?"color":"fondo"]=v}
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cierra]");if(!b)return;const d=b.dataset;
   if("cierra" in d){if(b.tagName==="BUTTON"||e.target===b&&Date.now()-hojaT>450)closeSheet();return}
   if(d.abre){ir("#c/"+d.abre);return}if(d.menu){hojaMenu(d.menu);return}
@@ -40,7 +40,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cie
   if(!K||vista!=="editor")return;
   if(d.vl){PREF.vl=d.vl;guardaPref();hojaLetras(`[data-vl="${d.vl}"]`);return}if(d.cat){catL=d.cat;hojaLetras(`[data-cat="${d.cat}"]`);$("#sheet .sheet").scrollTop=0;return}
   if(d.fav){PREF.fav=PREF.fav.includes(d.fav)?PREF.fav.filter(k=>k!==d.fav):[...PREF.fav,d.fav];guardaPref();hojaLetras(`[data-fav="${d.fav}"]`);di(PREF.fav.includes(d.fav)?"Favorita":"Ya no es favorita");return}
-  if(d.pon){const t=textoSel(),k=d.pon;closeSheet().then(()=>{if(!K||!t||!LETRAS[k])return;t.fuente=k;hecho(`[data-let="${k}"]`)});return}
+  if(d.pon){const t=textoSel(),k=d.pon;closeSheet().then(()=>{if(!K||!t||!LETRAS[k])return;for(const o of destinos(t))o.fuente=k;hecho(`[data-let="${k}"]`)});return}
   if(d.comb){tocaComb(+d.comb);return}
   if(d.apf){apF=d.apf;panel(`[data-apf="${d.apf}"]`)}
   else if(d.ap){apT=d.ap;panel(`[data-ap="${d.ap}"]`)}
@@ -54,18 +54,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cie
   else if("banda" in d){const a=M.bandaRect(K,W,H),en=a?K.textos.filter(t=>!t.av&&t.y*H>a.y&&t.y*H<a.y+a.h):[];K.banda=d.banda;const n=M.bandaRect(K,W,H);if(n)en.forEach(t=>t.y=(n.y+n.h/2)/H);hecho(`[data-banda="${d.banda}"]`)}
   else if(d.col){ponColor(d.col,d.v);hecho(`[data-col="${d.col}"][data-v="${d.v}"]`)}
   else if(d.tx){selT=d.tx;sel=null;monta();panel('[data-a="editar"]')}
-  else if(d.let){textoSel().fuente=d.let;hecho(`[data-let="${d.let}"]`)}
+  else if("juntos" in d){juntos=!!d.juntos;monta();panel(`[data-juntos="${d.juntos}"]`);di(juntos?"Los cambios llegan a todos los textos":"Los cambios son solo de este texto")}
+  else if(d.let){for(const t of destinos(textoSel()))t.fuente=d.let;hecho(`[data-let="${d.let}"]`)}
   else if(d.ah){const t=textoSel();t.ah=t.al=d.ah;hecho(`[data-ah="${d.ah}"]`)}
   else if(d.av){textoSel().av=d.av;hecho(`[data-av="${d.av}"]`)}
-  else if(d.est){const t=textoSel(),[n,e]=ESTILOS[+d.est];Object.assign(t,estiloPara(e,t));hecho(`[data-est="${d.est}"]`);di("Estilo "+n)}
-  else if("forma" in d){textoSel().forma=d.forma;hecho(`[data-forma="${d.forma}"]`)}
-  else if(d.ef){const t=textoSel();t[d.ef]=d.ef==="esp"?t.esp?0:.12:!t[d.ef];if(d.ef==="cont"&&t.cont)t.hue=false;if(d.ef==="hue"&&t.hue)t.cont=false;hecho(`[data-ef="${d.ef}"]`)}
+  else if(d.est){const t=textoSel(),[n,e]=ESTILOS[+d.est];for(const o of destinos(t))Object.assign(o,estiloPara(e,o));hecho(`[data-est="${d.est}"]`);di("Estilo "+n)}
+  else if("forma" in d){for(const t of destinos(textoSel()))t.forma=d.forma;hecho(`[data-forma="${d.forma}"]`)}
+  else if(d.ef){const t=textoSel();t[d.ef]=d.ef==="esp"?t.esp?0:.12:!t[d.ef];if(d.ef==="cont"&&t.cont)t.hue=false;if(d.ef==="hue"&&t.hue)t.cont=false;for(const o of destinos(t)){o[d.ef]=t[d.ef];if(d.ef==="cont"||d.ef==="hue"){o.cont=t[d.ef]?t.cont:o.cont;o.hue=t[d.ef]?t.hue:o.hue}}hecho(`[data-ef="${d.ef}"]`)}
   else if(d.al){textoSel().al=d.al;hecho(`[data-al="${d.al}"]`)}
   else if(d.mv){const [x,y]=d.mv.split(",").map(Number),t=textoSel();if(t){desalinea(t);$$("[data-ah],[data-av]").forEach(e=>e.setAttribute("aria-pressed","false"));t.x=M.lim(t.x+x*.02,.02,.98);t.y=M.lim(t.y+y*.02,.02,.98);ponCapa();confirma()}else mueveFoto(x*W*.03,y*H*.03)}
   else if(d.ta){const [q,s]=d.ta.split(",");if(M.talla(K,elegida(),q,s*.04)){K.aj=false;ponCapa();confirma()}else di("No se puede más")}});
 // Cerca del centro, el mando se queda en el centro
 function ponTono(k,v){const n=elegida();if(!n)return;n[k]=Math.abs(v)<.06?0:v;const b=$('[data-a="sin-tono"]');if(b)b.disabled=!hayTono(n)}
-const RANGO={"r-ext":v=>K.ext=v,"r-int":v=>K.int=v,"r-radio":v=>K.radio=v,"r-tam":v=>{const t=textoSel();if(t)t.tam=v},"r-gira":v=>{const t=textoSel();if(t){t.gi=Math.abs(v)<3?0:v;const b=$('[data-a="recto"]');if(b)b.disabled=!t.gi}},"r-luz":v=>ponTono("l",v),"r-con":v=>ponTono("c",v),"r-zoom":v=>{const q=MD.hs[sel],F=q&&FO.get(q.n.f);if(F){K.aj=false;M.amplia(q.n,F,q.w,q.h,v,0,0);const b=$('[data-a="entera"]');if(b)b.setAttribute("aria-pressed","false")}}};
+const RANGO={"r-ext":v=>K.ext=v,"r-int":v=>K.int=v,"r-radio":v=>K.radio=v,"r-tam":v=>{const t=textoSel();if(t)ponTam(t,v)},"r-gira":v=>{const t=textoSel();if(t){t.gi=Math.abs(v)<3?0:v;const b=$('[data-a="recto"]');if(b)b.disabled=!t.gi}},"r-luz":v=>ponTono("l",v),"r-con":v=>ponTono("c",v),"r-zoom":v=>{const q=MD.hs[sel],F=q&&FO.get(q.n.f);if(F){K.aj=false;M.amplia(q.n,F,q.w,q.h,v,0,0);const b=$('[data-a="entera"]');if(b)b.setAttribute("aria-pressed","false")}}};
 document.addEventListener("input",e=>{const t=e.target;if(!K)return;if(t.id==="nom-c"){K.nombre=t.value.trim().slice(0,60);guarda();LISTA.forEach(r=>{if(r.id===K.id)r.d.nombre=K.nombre});if(SAL)SAL=new File([SAL],nomArch(),{type:SAL.type});return}if(RANGO[t.id]){RANGO[t.id](+t.value);t.setAttribute("aria-valuetext",t.id==="r-zoom"?`${(+t.value).toFixed(1).replace(".",",")} veces`:t.id==="r-gira"?`${t.value} grados`:/^r-(luz|con)$/.test(t.id)?pct(+t.value):t.id==="r-tam"?`${Math.round(t.value*100)} %`:`${Math.round(t.value/t.max*100)} %`);if(K.fmt==="libre"&&K.aj&&/r-(ext|int)/.test(t.id)){reajusta();mideMesa()}else ponCapa()}
   else if(t.dataset.cole){ponColor(t.dataset.cole,t.value);ponCapa()}});
 document.addEventListener("change",async e=>{const t=e.target;if(t.id==="arch"){const f=[...t.files],fn=alElegir;alElegir=null;if(f.length&&fn)fn(f);return}
