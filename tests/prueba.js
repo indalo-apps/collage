@@ -202,6 +202,7 @@ p=await abre({viewport:{width:320,height:568},init:'localStorage.setItem("collag
 await p.click("[data-t]");await p.click('[data-ap="letra"]');await p.click('[data-a="letras"]');await p.waitForSelector(".letras");ok(await ev(p,'document.querySelector("[data-pon]").dataset.pon')==="mano"&&await txt(p,"[data-pon] .mu")==="RÍO DE JANEIRO 2026","recuerda las favoritas y «Mi texto», con las mayúsculas del texto");await axe(p,"320 oscuro · tipos de letra");await medir(p,"320 oscuro · tipos de letra");await p.context().close()}
 await require("./prueba-2.0.js")({abre,ok,elige,ev,txt,w,axe,medir,cen,arr,hazZip,M,T,R,FT,cerca,fs,path});
 await require("./prueba-2.1.js")({abre,ok,elige,ev,w,axe,medir,cen,FT,cerca});
+await require("./prueba-2.2.js")({abre,ok,elige,ev,txt,w,axe,medir,cen,arr,T,FT,cerca,fs,path});
 // Instalar
 p=await abre({userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1"},"?instalar");await p.waitForSelector(".steps-list");ok(/tres rayas/.test(await txt(p,".sheet")),"ayuda de instalar en iOS 27");await axe(p,"instalar");await p.click(".xbtn");await w(p,150);await medir(p,"aviso de instalar");await axe(p,"aviso de instalar");await p.context().close();
 // Sin conexión y actualización de verdad

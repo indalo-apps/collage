@@ -12,7 +12,9 @@ function conTono(n,img){const w=img.naturalWidth||img.width,h=img.naturalHeight|
   if(n.g)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=t[d[i]*.299+d[i+1]*.587+d[i+2]*.114+.5|0];else for(let i=0;i<d.length;i+=4){d[i]=t[d[i]];d[i+1]=t[d[i+1]];d[i+2]=t[d[i+2]]}
   x.putImageData(I,0,0);return c}
 // Para la pantalla se guardan los dos últimos de cada foto (puede estar en dos huecos)
-function tono(F,n,img){if(!hayTono(n))return img;if(img!==F.img)return conTono(n,img);const k=[n.l,n.c,n.g].join();F.tonos=F.tonos||[];let t=F.tonos.find(t=>t.k===k);if(!t){t={k,c:conTono(n,img)};F.tonos.unshift(t);for(const v of F.tonos.splice(2))v.c.width=v.c.height=0}return t.c}
+// «Ver antes» enseña las fotos sin ajustes, solo en la pantalla: nunca en la miniatura ni en la imagen final
+let antes=false,sinTonos=false;
+function tono(F,n,img){if(sinTonos||!hayTono(n))return img;if(img!==F.img)return conTono(n,img);const k=[n.l,n.c,n.g].join();F.tonos=F.tonos||[];let t=F.tonos.find(t=>t.k===k);if(!t){t={k,c:conTono(n,img)};F.tonos.unshift(t);for(const v of F.tonos.splice(2))v.c.width=v.c.height=0}return t.c}
 function pintaFoto(x,q,F,img,r){img=tono(F,q.n,img);const e=M.encuadre(q.n,F,q.w,q.h),im=q.n.r%2?[e.b,e.a]:[e.a,e.b];x.save();caja(x,q.x,q.y,q.w,q.h,r);x.clip();
   x.translate(q.x+q.w/2+(.5-e.x)*e.a,q.y+q.h/2+(.5-e.y)*e.b);x.rotate(q.n.r*Math.PI/2);if(q.n.m)x.scale(-1,1);x.drawImage(img,-im[0]/2,-im[1]/2,im[0],im[1]);x.restore()}
 const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255).map(u=>u<=.04045?u/12.92:((u+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -47,8 +49,22 @@ const enBanda=t=>{const b=M.bandaRect(K,W,H),q=b&&textoCaja(t,W,H),y=b&&q.y+q.h/
 // Un estilo cambia la letra, los colores y los efectos; el texto, el tamaño y el sitio se quedan
 function estiloPara(e,t){const o={...VACIO,...e};if(o.color==="auto"){const b=enBanda(t);o.color=b?contra(K.color):"#ffffff";if(b)o.som=false}return o}
 const llevaEstilo=(e,t)=>Object.entries(estiloPara(e,t)).every(([k,v])=>t[k]===v);
-function muestras(){const t=textoSel();if(!t)return;const b=enBanda(t),w=82,h=40;$$("canvas[data-mu]").forEach(c=>{const [n,e]=ESTILOS[+c.dataset.mu],x=c.getContext("2d");c.width=w*3;c.height=h*3;x.scale(3,3);const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#75868f");g.addColorStop(1,"#4a5a55");x.fillStyle=b?K.color:g;x.fillRect(0,0,w,h);
+function muestras(){const t=textoSel();if(!t)return;const b=enBanda(t),w=82,h=40;$$("canvas[data-mu]").forEach(c=>{const [n,e]=estiloDe(c.dataset.mu),x=c.getContext("2d");c.width=w*3;c.height=h*3;x.scale(3,3);const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#75868f");g.addColorStop(1,"#4a5a55");x.fillStyle=b?K.color:g;x.fillRect(0,0,w,h);
   const u={...estiloPara(e,t),gi:0,txt:n,x:.5,y:.5,tam:.36,al:"center",ah:"center",av:"medio"},k={ext:0,int:0,banda:""},q=textoCaja(u,900,h,k);u.tam*=Math.min(1,(w-10)/q.w);pintaTexto(x,u,w,h,k)})}
+/* ---------- Colores de las fotos ---------- */
+const deHex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),aHex=v=>"#"+v.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+// Cada color lleva su nombre, para no depender de distinguirlos a la vista
+function nombreColor(c){const [r,g,b]=deHex(c).map(v=>v/255),a=Math.max(r,g,b),z=Math.min(r,g,b),d=a-z,l=(a+z)/2,s=d?d/(1-Math.abs(2*l-1)):0;if(l<.1)return "Casi negro";if(l>.93)return "Casi blanco";if(s<.12||d<.06)return l>.68?"Gris claro":l<.33?"Gris oscuro":"Gris medio";
+  let h=60*(a===r?((g-b)/d+6)%6:a===g?(b-r)/d+2:(r-g)/d+4);const t=l>.68?" claro":l<.32?" oscuro":"";
+  if(h>=15&&h<50){if(l>.72)return "Beige";if(l<.45||s<.4)return "Marrón"+t}if(h>=45&&h<75&&l<.4)return "Oliva";if((h>=290||h<15)&&l>.7)return "Rosa claro";if((h>=320||h<15)&&l<.28)return "Granate";
+  return (h<15||h>=345?"Rojo":h<45?"Naranja":h<70?"Amarillo":h<165?"Verde":h<195?"Turquesa":h<255?"Azul":h<290?"Violeta":"Rosa")+t}
+const conNombre=l=>{const v={};return l.map(c=>{const n=nombreColor(c);v[n]=(v[n]||0)+1;return [c,v[n]>1?`${n} ${v[n]}`:n]})};
+let PAL={k:"",l:[]};
+function coloresFotos(){const hs=hj().filter(n=>FO.has(n.f)),k=hs.map(n=>[n.f,n.l,n.c,n.g].join()).join("|");if(k===PAL.k)return PAL.l;const B=new Map(),c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d",{willReadFrequently:true});
+  for(const n of hs){const F=FO.get(n.f);x.drawImage(tono(F,n,F.img),0,0,32,32);const d=x.getImageData(0,0,32,32).data;for(let i=0;i<d.length;i+=4){const q=d[i]>>5<<6|d[i+1]>>5<<3|d[i+2]>>5,b=B.get(q)||[0,0,0,0];b[0]+=d[i];b[1]+=d[i+1];b[2]+=d[i+2];b[3]++;B.set(q,b)}}
+  // Pesan más los colores vivos, y no salen dos casi iguales
+  const l=[...B.values()].map(b=>{const v=b.slice(0,3).map(q=>q/b[3]);return {v,p:b[3]*(1+(Math.max(...v)-Math.min(...v))/90)}}).sort((a,b)=>b.p-a.p),s=[];for(const q of l){if(s.length>=8)break;if(s.every(o=>Math.hypot(...o.map((w,i)=>w-q.v[i]))>48))s.push(q.v)}
+  PAL={k,l:conNombre(s.map(aHex))};return PAL.l}
 function fondoDe(x,K,W,H){x.fillStyle=K.color;x.fillRect(0,0,W,H)}
 function pinta(x,K,W,H,huecos){fondoDe(x,K,W,H);const r=radioDe(K,W,H);for(const q of M.medidas(K,W,H).hs){const F=FO.get(q.n.f);if(F)pintaFoto(x,q,F,F.img,r);else if(huecos){caja(x,q.x,q.y,q.w,q.h,r);x.fillStyle=contra(K.color)==="#000000"?"rgba(0,0,0,.1)":"rgba(255,255,255,.16)";x.fill()}}for(const t of K.textos)pintaTexto(x,t,W,H,K)}
 // La imagen final: abre las fotos grandes de una en una, para no llenar la memoria
