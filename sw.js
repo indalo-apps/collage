@@ -2,9 +2,9 @@
 // Service worker de Collage: permite usarla sin conexión.
 // CACHE y PRECACHE los escribe «node herramientas/sellar.js» a partir del contenido de los archivos:
 // al cambiar algo cambia el nombre de la caché y se borra la anterior.
-const CACHE = "collage-1.5-84bc408c";
-const PRECACHE = ["./","index.html","app.css?r=7afbae73","motor.js?r=7afbae73","app.js?r=7afbae73","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2","fuentes/montserrat-300.woff2","fuentes/montserrat-500.woff2","fuentes/montserrat-800.woff2"];
-const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|motor\.js|app\.js)\?r=/.test(n);
+const CACHE = "collage-2.0-60d13e26";
+const PRECACHE = ["./","index.html","app.css?r=4f4bd52f","js/motor.js?r=4f4bd52f","js/datos.js?r=4f4bd52f","js/dibujo.js?r=4f4bd52f","js/letras.js?r=4f4bd52f","js/editor.js?r=4f4bd52f","js/textos.js?r=4f4bd52f","js/compartir.js?r=4f4bd52f","js/pantallas.js?r=4f4bd52f","js/arranque.js?r=4f4bd52f","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/bricolage-800.woff2","fuentes/playfair-600.woff2","fuentes/caveat-700.woff2","fuentes/barlow-condensed-800.woff2","fuentes/special-elite-400.woff2","fuentes/montserrat-300.woff2","fuentes/montserrat-500.woff2","fuentes/montserrat-800.woff2","fuentes/alex-brush-400.woff2","fuentes/great-vibes-400.woff2","fuentes/sacramento-400.woff2","fuentes/mrs-saint-delafield-400.woff2","fuentes/caveat-brush-400.woff2","fuentes/mr-dafoe-400.woff2"];
+const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|js\/[a-z]+\.js)\?r=/.test(n);
 
 self.addEventListener("install", e => {
   // La página y su código deben guardarse enteros o la instalación falla (y sigue la versión anterior);

@@ -1,20 +1,20 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
-// Sella la versión por contenido: pone el «?r=<huella>» de app.css, motor.js y app.js en index.html,
+// Sella la versión por contenido: pone el «?r=<huella>» de app.css y de cada archivo de js/ en index.html,
 // y el nombre de la caché y la lista de archivos en sw.js. Así, cambiar un archivo cambia su dirección y su caché,
 // y ya no hay que acordarse de subir números a mano (solo el de versión).
 //   node herramientas/sellar.js              escribe los cambios
 //   node herramientas/sellar.js --comprobar  no escribe; falla si algo no está sellado (lo usan las pruebas)
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const RAIZ = path.join(__dirname, "..");
-const ACTIVOS = ["app.css", "motor.js", "app.js"];
-const OTROS = ["manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png", "fuentes/bricolage-800.woff2", "fuentes/playfair-600.woff2", "fuentes/caveat-700.woff2", "fuentes/barlow-condensed-800.woff2", "fuentes/special-elite-400.woff2", "fuentes/montserrat-300.woff2", "fuentes/montserrat-500.woff2", "fuentes/montserrat-800.woff2"];
+const ACTIVOS = ["app.css", "js/motor.js", "js/datos.js", "js/dibujo.js", "js/letras.js", "js/editor.js", "js/textos.js", "js/compartir.js", "js/pantallas.js", "js/arranque.js"];
+const OTROS = ["manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png", "fuentes/bricolage-800.woff2", "fuentes/playfair-600.woff2", "fuentes/caveat-700.woff2", "fuentes/barlow-condensed-800.woff2", "fuentes/special-elite-400.woff2", "fuentes/montserrat-300.woff2", "fuentes/montserrat-500.woff2", "fuentes/montserrat-800.woff2", "fuentes/alex-brush-400.woff2", "fuentes/great-vibes-400.woff2", "fuentes/sacramento-400.woff2", "fuentes/mrs-saint-delafield-400.woff2", "fuentes/caveat-brush-400.woff2", "fuentes/mr-dafoe-400.woff2"];
 const leer = f => fs.readFileSync(path.join(RAIZ, f));
 const huella = bufs => { const h = crypto.createHash("sha1"); bufs.forEach(b => h.update(b)); return h.digest("hex").slice(0, 8); };
 
 function calcula() {
   const r = huella(ACTIVOS.map(leer));
   let html = leer("index.html").toString("utf8");
-  html = html.replace(/(app\.css|motor\.js|app\.js)\?r=[^"']*/g, `$1?r=${r}`);
+  html = html.replace(/(app\.css|js\/[a-z]+\.js)\?r=[^"']*/g, `$1?r=${r}`);
   // La política de contenido solo deja correr el código de la app y este pequeño script de la cabecera, por su huella
   const linea = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || "";
   html = html.replace(/'sha256-[^']*'/, `'sha256-${crypto.createHash("sha256").update(linea).digest("base64")}'`);
