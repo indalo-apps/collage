@@ -3,7 +3,9 @@
 /* ===================== PANTALLAS ===================== */
 let vista="inicio",LISTA=[],urls=[];
 const cab=(iz,tit,de)=>`<header class="cab">${iz}<h1 tabindex="-1">${tit}</h1>${de}</header>`;
-async function ruta(){const h=location.hash,m=h.match(/^#c\/([\w-]+)$/);
+// Los collages elegidos en la portada, o nada si no se está eligiendo
+let ELE=null;
+async function ruta(){ELE=null;const h=location.hash,m=h.match(/^#c\/([\w-]+)$/);
   if(m){if(!K||K.id!==m[1]){if(K)await cierra();if(!await abre(m[1])){history.replaceState(null,"","#");await ruta();toast("Ese collage ya no está en este dispositivo");return}}vista="editor";editor(true);return}
   if(vista==="editor")quitaToast();if(K)await cierra();vista=h==="#ajustes"?"ajustes":"inicio";if(vista==="inicio")await inicio();else ajustes();scrollTo(0,0);const t=$("#app h1");if(t&&yaPintado)t.focus({preventScroll:true});yaPintado=true}
 let yaPintado=false;
@@ -15,11 +17,11 @@ const registro=async d=>({id:d.id,t:d.t,d,fe:fechaDe(fotosDe(d)),mini:await mini
 // Sin nombre, la fecha de las fotos (numerada si hay varios); si no se sabe, el día en que se hizo el collage; si ese día hay más de uno, también la hora
 const titulo=r=>{if(r.d.nombre)return r.d.nombre;if(r.fe){const n=LISTA.filter(o=>!o.d.nombre&&o.fe===r.fe&&(nacio(o)<nacio(r)||nacio(o)===nacio(r)&&o.id<=r.id)).length;return r.fe+(n>1?` (${n})`:"")}const d=dia(nacio(r));return `Collage del ${d}`+(LISTA.some(o=>o.id!==r.id&&!o.d.nombre&&!o.fe&&dia(nacio(o))===d)?`, ${new Date(nacio(r)).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}`:"")};
 const cuentaF=d=>{const n=M.hojas(d.arbol).filter(x=>x.f).length;return cu(n,"foto","fotos")+(d.resto.length?` y ${d.resto.length} sin sitio`:"")};
-async function inicio(){document.body.classList.remove("editando");await guardando;LISTA=((await todo("collages").catch(()=>[]))||[]).map(r=>({...r,d:M.normal(r.d)})).filter(r=>r.d).sort((a,b)=>b.t-a.t);if(vista!=="inicio")return;
+async function inicio(){document.body.classList.remove("editando");await guardando;LISTA=((await todo("collages").catch(()=>[]))||[]).map(r=>({...r,d:M.normal(r.d)})).filter(r=>r.d).sort((a,b)=>b.t-a.t);if(vista!=="inicio")return;if(ELE){ELE=new Set(LISTA.filter(r=>ELE.has(r.id)).map(r=>r.id));if(!LISTA.length)ELE=null}
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];const src=r=>{if(!r.mini)return "";const u=URL.createObjectURL(r.mini);urls.push(u);return u};
   $("#app").innerHTML=cab("","Collage",`<button class="red" data-a="ajustes" aria-label="Ajustes">${ico("ajustes")}</button>`)+installBannerHTML()+
   `<button class="btn pri gr block" data-a="nuevo">${ico("mas")} Elegir fotos</button><button class="btn plano block" data-a="vacio">Empezar con una plantilla vacía</button>`+
-  (LISTA.length?`<h2>Mis collages</h2><p class="hint">Se guardan solos en este dispositivo.</p><ul class="rejilla">${LISTA.map(r=>`<li><button class="obra" data-abre="${esc(r.id)}"><span class="lam">${r.mini?`<img src="${src(r)}" alt="">`:""}</span><b>${esc(titulo(r))}</b><span class="sr">, </span><small>${cuentaF(r.d)} · ${cuando(r.t)}</small></button><button class="red mn" data-menu="${esc(r.id)}" aria-label="Opciones de ${esc(titulo(r))}">${ico("puntos")}</button></li>`).join("")}</ul>`
+  (LISTA.length?`<div class="tit-l"><h2>Mis collages</h2>${LISTA.length>1?`<button class="btn" data-a="elegir">${ELE?"Cancelar":"Elegir"}</button>`:""}</div><p class="hint">Se guardan solos en este dispositivo.</p><ul class="rejilla${ELE?" eli":""}">${LISTA.map(r=>`<li><button class="obra" data-abre="${esc(r.id)}"${ELE?` aria-pressed="${ELE.has(r.id)}"`:""}><span class="lam">${r.mini?`<img src="${src(r)}" alt="">`:""}</span><b>${esc(titulo(r))}</b><span class="sr">, </span><small>${cuentaF(r.d)} · ${cuando(r.t)}</small></button><button class="red mn"${ELE?" hidden":""} data-menu="${esc(r.id)}" aria-label="Opciones de ${esc(titulo(r))}">${ico("puntos")}</button></li>`).join("")}</ul>${ELE?`<div class="barra-e" role="group" aria-label="Collages elegidos"><b role="status">${ELE.size?cu(ELE.size,"elegido","elegidos"):"Toca los que quieras"}</b><button class="btn pri" data-a="comparte-varios"${ELE.size?"":" disabled"}>Compartir</button><button class="btn danger" data-a="borra-varios"${ELE.size?"":" disabled"}>Borrar</button></div>`:""}`
   :`<div class="muestra" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="hint centro">Elige de 1 a ${M.MAXP} fotos. La app te propone la plantilla que menos las recorta y luego la cambias a tu gusto.</p>`)}
 
 /* ---------- Mis collages ---------- */
@@ -68,7 +70,7 @@ async function hacerCopia(){const l=((await todo("collages"))||[]).map(r=>M.norm
   espera("Preparando la copia");try{const z=hazZip(),fotos=[],letras=[],ids=[...new Set(l.flatMap(fotosDe))];let i=0;
     for(const id of ids){espera(`Copiando la foto ${++i} de ${ids.length}`);const f=await lee("fotos",id);if(!f)continue;await z.pon(`fotos/${id}.jpg`,f.grande);fotos.push({id,t:f.t,w:f.w,h:f.h,fe:f.fe||""})}
     for(const r of le){const archivo=`letras/${r.id.slice(2)}.${extL(r.datos)}`;await z.pon(archivo,new Blob([r.datos]));letras.push({id:r.id,nombre:r.nombre,cat:r.cat,faltan:r.faltan||"",archivo})}
-    await z.pon("collages.json",new Blob([JSON.stringify({app:"collage",version:2,t:Date.now(),collages:l,fotos,letras})]));
+    await z.pon("collages.json",new Blob([JSON.stringify({app:"collage",version:2,t:Date.now(),collages:l,fotos,letras,estilos:PREF.estilos})]));
     const f=new File([z.cierra()],`copia-collage-${new Date().toISOString().slice(0,10)}.zip`,{type:"application/zip"});espera("");
     openSheet("Copia lista",`<p>${[l.length?cu(l.length,"collage","collages"):"",letras.length?cu(letras.length,"tipografía","tipografías"):""].filter(Boolean).join(" y ")} · ${mb(f.size)}. Guárdala en Archivos o en la nube.</p><p class="hint">Es un .zip: si lo abres en el ordenador, dentro están tus fotos en JPG.</p>`,`<button class="btn pri block" data-a="envia-copia">Guardar el archivo</button>`);COPIA=f}catch(e){espera("");toast("No se ha podido hacer la copia")}}
 let COPIA=null;
@@ -88,6 +90,7 @@ async function leeCopia(f){let o=null,foto=null,letra=null;
       await cargaFotos(fotosDe(d));await pon("collages",await registro(d));FO.clear();n++}
     if(letra&&Array.isArray(o.letras)){const hl=new Set((await bd("letras","readonly",s=>s.getAllKeys()))||[]);for(const x of o.letras){if(!x||!/^u:[a-z0-9-]{1,40}$/.test(x.id)||hl.has(x.id)||hl.size>=MAX_L)continue;
       try{const datos=await letra(String(x.archivo));if(!datos)continue;const r={id:x.id,nombre:String(x.nombre||"").slice(0,40)||"Tipografía",cat:CAT[x.cat]?x.cat:"manuscrita",t:Date.now(),faltan:String(x.faltan||"").slice(0,200),datos};await activa(r);await pon("letras",r);hl.add(x.id);nl++}catch(e){}}}
+    if(Array.isArray(o.estilos)){const v=new Set(PREF.estilos.map(e=>e.id));PREF.estilos=[...PREF.estilos,...o.estilos.map(limpiaEstilo).filter(e=>e&&!v.has(e.id))].slice(0,MAX_E);guardaPref()}
     espera("");toast([n?cu(n,"collage restaurado","collages restaurados"):"",nl?cu(nl,"tipografía restaurada","tipografías restauradas"):"",faltan?faltan===1?"Una foto no venía en la copia":`${faltan} fotos no venían en la copia`:""].filter(Boolean).join(". ")||(ya?"Ya tenías todo lo de la copia":"La copia no tenía collages"));if(vista==="ajustes"&&$("#sheet").hidden)ajustes()}
   catch(e){espera("");FO.clear();toast(n?`Solo se han podido restaurar ${n}`:"No se ha podido restaurar la copia")}}
 
